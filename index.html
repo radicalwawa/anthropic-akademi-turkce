@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anthropic Akademi — Türkçe Öğrenme Merkezi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=Spline+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe6;--paper-2:#ece4d6;--ink:#1c1814;--ink-soft:#5c5347;
+    --clay:#cc7a55;--clay-deep:#b35f3c;--moss:#6b7a52;--line:#d8cdb9;--card:#fbf8f1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    background-image:radial-gradient(circle at 12% 18%,rgba(204,122,85,.06),transparent 38%),
+                     radial-gradient(circle at 88% 8%,rgba(107,122,82,.06),transparent 34%);
+    color:var(--ink);font-family:'Spline Sans',sans-serif;line-height:1.5;
+    -webkit-font-smoothing:antialiased;padding-bottom:80px;
+  }
+  ::selection{background:var(--clay);color:#fff}
+
+  header{max-width:1080px;margin:0 auto;padding:46px 28px 26px;border-bottom:2px solid var(--ink)}
+  .kicker{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--clay-deep);margin-bottom:14px}
+  h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(34px,6vw,62px);line-height:.98;letter-spacing:-.02em}
+  h1 em{font-style:italic;color:var(--clay-deep);font-weight:500}
+  .sub{max-width:600px;margin-top:16px;color:var(--ink-soft);font-size:16px}
+
+  .controls{max-width:1080px;margin:24px auto 0;padding:0 28px;display:flex;flex-direction:column;gap:16px}
+  .progress-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .bar{flex:1;min-width:200px;height:14px;background:var(--paper-2);border:2px solid var(--ink);position:relative;overflow:hidden}
+  .bar>i{position:absolute;inset:0;width:0;background:repeating-linear-gradient(45deg,var(--clay),var(--clay) 8px,var(--clay-deep) 8px,var(--clay-deep) 16px);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .pct{font-family:'Fraunces',serif;font-weight:800;font-size:22px;min-width:54px}
+  .pl{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--ink-soft);letter-spacing:.05em}
+  .search{display:flex;align-items:center;gap:0;border:2px solid var(--ink);background:var(--card)}
+  .search span{padding:0 12px;font-family:'Spline Sans Mono',monospace;color:var(--clay-deep)}
+  .search input{flex:1;border:none;background:transparent;padding:12px 12px 12px 0;font-family:inherit;font-size:15px;color:var(--ink);outline:none}
+  .search input::placeholder{color:var(--ink-soft)}
+
+  nav.tracks{max-width:1080px;margin:22px auto 0;padding:0 28px;display:flex;gap:10px;flex-wrap:wrap}
+  .tab{font-family:'Spline Sans Mono',monospace;font-size:12.5px;letter-spacing:.04em;padding:9px 16px;border:2px solid var(--ink);background:transparent;cursor:pointer;text-transform:uppercase;transition:.15s;color:var(--ink)}
+  .tab:hover{background:var(--paper-2)}
+  .tab.active{background:var(--ink);color:var(--paper)}
+
+  main{max-width:1080px;margin:0 auto;padding:30px 28px}
+  .track-title{font-family:'Fraunces',serif;font-style:italic;font-size:26px;margin:26px 0 4px;font-weight:500}
+  .track-note{color:var(--ink-soft);font-size:14px;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .empty{color:var(--ink-soft);font-style:italic;padding:30px 0}
+
+  .card{background:var(--card);border:2px solid var(--ink);padding:22px 20px 18px;cursor:pointer;display:flex;flex-direction:column;gap:10px;transition:.18s;position:relative}
+  .card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+  .card .num{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--clay-deep)}
+  .card h3{font-family:'Fraunces',serif;font-size:21px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+  .card p{font-size:13.5px;color:var(--ink-soft);flex:1}
+  .card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+  .badge{font-family:'Spline Sans Mono',monospace;font-size:11px;padding:3px 9px;border:1.5px solid var(--line);color:var(--ink-soft)}
+  .card.done{background:var(--paper-2)}
+  .card.done::after{content:"✓";position:absolute;top:0;right:0;background:var(--moss);color:#fff;font-family:'Spline Sans Mono',monospace;font-size:13px;padding:4px 10px}
+  .arrow{font-family:'Spline Sans Mono',monospace;font-size:13px;color:var(--clay-deep)}
+
+  .overlay{position:fixed;inset:0;background:rgba(28,24,20,.55);backdrop-filter:blur(3px);display:none;z-index:40;padding:24px}
+  .overlay.open{display:flex;align-items:flex-start;justify-content:center;overflow-y:auto}
+  .sheet{background:var(--paper);border:2.5px solid var(--ink);max-width:720px;width:100%;margin:40px 0;box-shadow:12px 12px 0 rgba(28,24,20,.25);animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  .sheet-head{padding:26px 28px 20px;border-bottom:2px solid var(--ink);position:relative}
+  .sheet-head .num{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--clay-deep);letter-spacing:.1em}
+  .sheet-head h2{font-family:'Fraunces',serif;font-size:30px;font-weight:800;line-height:1.02;margin:8px 0 10px;letter-spacing:-.02em}
+  .sheet-head .ov{color:var(--ink-soft);font-size:14.5px}
+  .close{position:absolute;top:20px;right:22px;background:var(--ink);color:var(--paper);border:none;width:34px;height:34px;font-size:18px;cursor:pointer;font-family:'Spline Sans Mono',monospace}
+  .close:hover{background:var(--clay-deep)}
+  .sheet-body{padding:18px 28px 28px}
+
+  .sec-label{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay-deep);margin:24px 0 12px;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
+  .sec-label:first-child{margin-top:0}
+
+  .nhead{font-family:'Fraunces',serif;font-style:italic;font-size:18px;color:var(--ink);margin:22px 0 10px;font-weight:600}
+  .note{display:flex;gap:12px;padding:11px 0;border-bottom:1px dotted var(--line);align-items:baseline}
+  .note:last-child{border-bottom:none}
+  .note .nt{font-weight:700;font-size:14.5px;color:var(--ink);flex:none;min-width:30%;max-width:38%}
+  .note .nd{font-size:14px;color:var(--ink-soft);flex:1}
+  .note code{font-family:'Spline Sans Mono',monospace;font-size:.86em;background:var(--paper-2);padding:1px 5px;border-radius:3px;color:var(--clay-deep)}
+  @media(max-width:560px){.note{flex-direction:column;gap:3px}.note .nt{max-width:100%}}
+
+  .act{border-top:1.5px dashed var(--line);padding:20px 0 4px}
+  .act-tag{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;display:inline-block;margin-bottom:10px}
+  .tag-quiz{background:var(--clay);color:#fff}
+  .tag-task{background:var(--moss);color:#fff}
+  .act h4{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin-bottom:12px;line-height:1.2}
+  .opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);padding:12px 14px;margin-bottom:9px;cursor:pointer;font-family:inherit;font-size:14px;color:var(--ink);transition:.12s}
+  .opt:hover{border-color:var(--ink)}
+  .opt.correct{background:#e4ebd6;border-color:var(--moss)}
+  .opt.wrong{background:#f3ddd2;border-color:var(--clay-deep)}
+  .opt:disabled{cursor:default}
+  .explain{font-size:13.5px;color:var(--ink-soft);margin-top:8px;padding:10px 12px;background:var(--paper-2);border-left:3px solid var(--clay);display:none}
+  .explain.show{display:block}
+  .checklist{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .checklist li{display:flex;gap:11px;align-items:flex-start;font-size:14px;cursor:pointer;padding:8px 10px;border:1.5px solid var(--line);background:var(--card);transition:.12s}
+  .checklist li:hover{border-color:var(--ink)}
+  .checklist li .box{flex:none;width:20px;height:20px;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;margin-top:1px}
+  .checklist li.checked{background:var(--paper-2)}
+  .checklist li.checked .box{background:var(--moss);color:#fff;border-color:var(--moss)}
+  .checklist li.checked span.txt{text-decoration:line-through;color:var(--ink-soft)}
+
+  .complete-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:2px solid var(--ink)}
+  .btn{font-family:'Spline Sans Mono',monospace;font-size:13px;letter-spacing:.05em;padding:12px 20px;border:2px solid var(--ink);cursor:pointer;text-transform:uppercase;transition:.15s;text-decoration:none;display:inline-block}
+  .btn-primary{background:var(--ink);color:var(--paper)}
+  .btn-primary:hover{background:var(--clay-deep);border-color:var(--clay-deep)}
+  .btn-primary.is-done{background:var(--moss);border-color:var(--moss)}
+  .btn-ghost{background:transparent;color:var(--ink)}
+  .btn-ghost:hover{background:var(--paper-2)}
+
+  footer{max-width:1080px;margin:40px auto 0;padding:24px 28px;border-top:2px solid var(--ink);font-size:12.5px;color:var(--ink-soft);font-family:'Spline Sans Mono',monospace;line-height:1.7}
+  footer a{color:var(--clay-deep)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--paper);padding:14px 22px;font-family:'Spline Sans Mono',monospace;font-size:13px;z-index:60;transition:.4s cubic-bezier(.2,.8,.2,1);border:2px solid var(--clay)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  /* ---- final exam ---- */
+  .tab.exam{background:var(--clay-deep);color:#fff;border-color:var(--clay-deep)}
+  .tab.exam.active{background:var(--ink);border-color:var(--ink)}
+  .exam-intro{background:var(--card);border:2.5px solid var(--ink);padding:30px 28px;box-shadow:10px 10px 0 rgba(28,24,20,.12);max-width:760px}
+  .exam-intro h2{font-family:'Fraunces',serif;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .exam-intro .lede{color:var(--ink-soft);font-size:15px;margin:14px 0 18px;max-width:560px}
+  .exam-rules{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+  .exam-rules li{font-size:14px;display:flex;gap:10px;align-items:baseline}
+  .exam-rules li b{font-family:'Spline Sans Mono',monospace;color:var(--clay-deep);font-size:12px;min-width:18px}
+
+  .exam-bar{position:sticky;top:0;z-index:20;background:var(--paper);border:2px solid var(--ink);padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px;box-shadow:0 6px 0 rgba(28,24,20,.06)}
+  .exam-bar .lbl{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--ink-soft)}
+  .exam-bar .score{font-family:'Fraunces',serif;font-weight:800;font-size:22px}
+  .exam-bar .mini{flex:1;min-width:140px;height:10px;background:var(--paper-2);border:1.5px solid var(--ink);position:relative;overflow:hidden}
+  .exam-bar .mini>i{position:absolute;inset:0;width:0;background:var(--clay);transition:width .35s}
+
+  .q{background:var(--card);border:2px solid var(--ink);padding:20px 20px 16px;margin-bottom:16px}
+  .q .qnum{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--clay-deep)}
+  .q .qtopic{font-family:'Spline Sans Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--ink-soft);float:right;border:1px solid var(--line);padding:2px 7px}
+  .q h4{font-family:'Fraunces',serif;font-size:19px;font-weight:600;line-height:1.25;margin:10px 0 14px;clear:both}
+  .q .opt{margin-bottom:8px}
+  .q .opt.correct::after{content:" ✓";color:var(--moss);font-weight:700}
+  .q .opt.wrong::after{content:" ✕";color:var(--clay-deep);font-weight:700}
+  .q .explain{border-left:3px solid var(--moss)}
+  .q.answered-wrong .explain{border-left-color:var(--clay-deep)}
+
+  .exam-result{background:var(--ink);color:var(--paper);border:2.5px solid var(--ink);padding:34px 28px;text-align:center;margin-bottom:22px}
+  .exam-result .big{font-family:'Fraunces',serif;font-size:64px;font-weight:800;line-height:1;color:var(--clay)}
+  .exam-result .verdict{font-family:'Fraunces',serif;font-style:italic;font-size:24px;margin:10px 0 6px}
+  .exam-result p{color:#c9bfae;font-size:14px;max-width:520px;margin:0 auto 18px}
+  .exam-result .btn{border-color:var(--paper);color:var(--paper)}
+  .exam-result .btn:hover{background:var(--clay-deep);border-color:var(--clay-deep)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Anthropic Akademi · Türkçe Öğrenme Merkezi</div>
+  <h1>guide by <em>radical</em></h1>
+  <p class="sub">Anthropic'in 18 resmi kursunun içeriği — gerçek müfredata dayanan, kendi cümlelerimle yazılmış kısa Türkçe notlar. Her kavram tek cümlede, temiz. Ara, oku, quizle pekiştir, ilerlemeni izle.</p>
+</header>
+
+<div class="controls">
+  <div class="search"><span>ARA</span><input id="searchBox" type="text" placeholder="Kavram, kurs ya da konu ara… (ör. tool use, RAG, 4D, MCP, prompt)"></div>
+  <div class="progress-wrap">
+    <span class="pl">İLERLEME</span>
+    <div class="bar"><i id="barFill"></i></div>
+    <span class="pct" id="pctText">0%</span>
+    <span class="pl" id="countText">0 / 18 kurs</span>
+  </div>
+</div>
+
+<nav class="tracks" id="tabs">
+  <button class="tab active" data-f="all">Tümü</button>
+  <button class="tab" data-f="temel">Temel</button>
+  <button class="tab" data-f="gelistirici">Geliştirici & Teknik</button>
+  <button class="tab" data-f="fluency">AI Fluency</button>
+  <button class="tab exam" data-f="final">★ Final Sınav (50)</button>
+</nav>
+
+<main id="main"></main>
+
+<footer>
+  Notlar, Anthropic Academy kurslarının kamuya açık müfredat başlıklarına dayanarak özgün biçimde, Türkçe yazılmıştır — birebir çeviri değildir.<br>
+  Resmi içerik, videolar ve sertifikalar için: <a href="https://anthropic.skilljar.com/" target="_blank" rel="noopener">anthropic.skilljar.com</a>. Bu, bağımsız bir öğrenme yardımcısıdır.
+</footer>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TRACKS={
+  temel:{title:"Temel & Günlük Kullanım",note:"Buradan başla. Claude'un ne yapıp ne yapamadığı ve günlük işlerde nasıl kullanılacağı."},
+  gelistirici:{title:"Geliştirici & Teknik",note:"API, Claude Code, MCP, agent skills, subagents, Cowork ve bulut entegrasyonları — kullanıcıdan kurucuya."},
+  fluency:{title:"AI Fluency",note:"4D çerçevesi: Delegation, Description, Discernment, Diligence. Hedef: etkili, verimli, etik ve güvenli kullanım."}
+};
+
+// h: bölüm başlığı | t+d: kısa not
+const COURSES=[
+/* ===== TEMEL ===== */
+{id:"c101",track:"temel",title:"Claude 101",url:"https://anthropic.skilljar.com/claude-101",
+ blurb:"Claude'u günlük işte kullanmanın temelleri: özellikler, projeler, dosyalar.",
+ overview:"Claude'u sıfırdan günlük işlerinde kullanmayı öğreten başlangıç kursu. Temel özellikleri ve verimli kullanım alışkanlıklarını kurar.",
+ notes:[
+  {t:"Claude nedir",d:"Anthropic'in metin anlayıp üreten yapay zeka asistanı. Yazma, analiz, kod ve fikir üretiminde yardımcı olur."},
+  {t:"Sohbet (conversation)",d:"Mesajlaşarak iş yaparsın. Aynı sohbet içinde bağlam korunur; konuyu tekrar anlatman gerekmez."},
+  {t:"Net istem (prompt)",d:"Ne istediğini açık ve ayrıntılı söyle. Format, ton ve uzunluk belirtmek sonucu belirgin iyileştirir."},
+  {t:"Bağlam ver",d:"Arka plan bilgisi ve örnek eklediğinde yanıt çok daha isabetli olur."},
+  {t:"Projects",d:"İlgili dosya, talimat ve sohbetleri kalıcı bir çalışma alanında toplar; her seferinde sıfırdan başlamazsın."},
+  {t:"Artifacts",d:"Kod, doküman, tablo gibi çıktıları ayrı bir panelde, düzenlenebilir ve tekrar kullanılabilir tutar."},
+  {t:"Dosya yükleme",d:"PDF, görsel ve metin yükleyip içeriği hakkında soru sorabilir, özet/analiz isteyebilirsin."},
+  {t:"Web arama",d:"Güncel bilgi gerektiğinde Claude internette arama yapıp kaynakla yanıt verebilir."},
+  {t:"Tercihler",d:"Tekrarlayan ton/format isteklerini kaydedersin; her sohbette tekrar yazmana gerek kalmaz."},
+  {t:"Doğrula",d:"Kritik bilgileri her zaman kontrol et. Model emin görünse de yanılabilir."}
+ ],
+ acts:[
+  {type:"quiz",q:"'Projects' özelliğinin asıl faydası nedir?",opts:["Her sohbete sıfırdan bağlam vermek","Dosya ve talimatları kalıcı bir alanda toplayıp tekrar kullanmak","Yanıtları hızlandırmak"],correct:1,exp:"Projeler; dosya, özel talimat ve geçmişi tek bir kalıcı alanda tutar."},
+  {type:"task",q:"İlk projeni kur",items:["Yeni bir Project oluştur","İçine bir referans dosya yükle","Projeye özel talimat yaz (ör. 'yanıtları madde madde Türkçe ver')","Aynı konuda iki farklı istem deneyip karşılaştır"]}
+ ]},
+
+{id:"caplim",track:"temel",title:"AI Capabilities & Limitations",url:"https://anthropic.skilljar.com/ai-capabilities-and-limitations",
+ blurb:"AI gerçekte nasıl çalışır? Tarafsız, temel bir giriş.",
+ overview:"Dil modellerinin nasıl çalıştığını, nelerde güçlü, nerede yanılabilir olduğunu sade biçimde anlatan temel kurs.",
+ notes:[
+  {t:"Dil modeli",d:"Bir sonraki kelimeyi olasılıkla tahmin ederek metin üreten sistem. 'Düşünmez', örüntü tamamlar."},
+  {t:"Eğitim verisi",d:"Geçmiş metinlerden örüntü öğrenir. Öğrendikleri belli bir tarihte sabitlenir."},
+  {t:"Bilgi kesimi (cutoff)",d:"Eğitim tarihinden sonrasını bilmez. Güncel olmak için arama gibi araçlara ihtiyaç duyar."},
+  {t:"Halüsinasyon",d:"Kulağa doğru gelen ama uydurma bilgi üretebilir. Kaynak iste ve doğrula."},
+  {t:"Bağlam penceresi",d:"Bir seferde işleyebileceği metin miktarı sınırlıdır; çok uzun girdi taşabilir."},
+  {t:"Token",d:"Metni küçük parçalara (token) böler. Sınırlar ve maliyet token cinsinden ölçülür."},
+  {t:"Güçlü yönler",d:"Özetleme, yeniden yazma, çeviri, beyin fırtınası, kod taslağı gibi dil ağırlıklı işler."},
+  {t:"Zayıf yönler",d:"Kesin sayısal doğruluk, çok güncel olaylar ve doğrulanmamış kişisel tavsiye."},
+  {t:"Önyargı",d:"Eğitim verisindeki önyargıları yansıtabilir; çıktıyı eleştirel oku."},
+  {t:"İnsan yargısı",d:"Son karar ve sorumluluk insanda kalır; AI bir asistandır, karar mercii değil."}
+ ],
+ acts:[
+  {type:"quiz",q:"'Halüsinasyon' ne demektir?",opts:["Donanım hatası","Doğru gibi görünen uydurma bilgi üretmek","Yanıt vermeyi reddetmek"],correct:1,exp:"Model olasılığa göre üretir; emin görünse de uydurabilir."},
+  {type:"quiz",q:"Aşağıdakilerden hangisi AI'nın güçlü yönüdür?",opts:["Garantili gelecek tahmini","Metin özetleme ve taslak yazma","Doğrulanmış kişisel finans tavsiyesi"],correct:1,exp:"Dil ağırlıklı görevler güçlü yönüdür; kesinlik gerektiren kararlar değil."},
+  {type:"task",q:"Sınırı kendin gör",items:["Güncel bir olay sor, kaynak isteyip doğrula","Aynı soruyu iki kez sorup farkı gözle","Kasıtlı yanlış varsayım ver, düzeltiyor mu bak"]}
+ ]},
+
+/* ===== GELİŞTİRİCİ ===== */
+{id:"cc101",track:"gelistirici",title:"Claude Code 101",url:"https://anthropic.skilljar.com/claude-code-101",
+ blurb:"Terminalden çalışan agentik kodlama aracını günlük akışta kullan.",
+ overview:"Claude Code'un ne olduğunu ve günlük geliştirme akışına nasıl oturduğunu öğreten giriş.",
+ notes:[
+  {t:"Claude Code",d:"Terminal/uygulamadan çalışan agentik kodlama aracı. Kod tabanını okur, dosya düzenler, komut çalıştırır."},
+  {t:"Explore-Plan-Code-Commit",d:"Önerilen döngü: önce keşfet, sonra planla, kodla ve commit'le. Hataları azaltır."},
+  {t:"Keşif (explore)",d:"İşe başlamadan kod tabanını tara; bağlamı anla, körlemesine değiştirme."},
+  {t:"Plan modu",d:"Karmaşık işte önce adım planı çıkar, onayla, sonra uygula."},
+  {t:"Bağlam yönetimi",d:"Sadece gerekli dosyaları bağlama al; gürültü doğruluğu düşürür."},
+  {t:"Git entegrasyonu",d:"Commit, branch ve PR işlerini yürütebilir; commit mesajını da yazdırabilirsin."},
+  {t:"Onay isteme",d:"Riskli komutlarda (silme, yayınlama vb.) senden onay bekler."},
+  {t:"İyi istem",d:"Görevi net tanımla, hedef dosyaları ve beklenen sonucu belirt."}
+ ],
+ acts:[
+  {type:"quiz",q:"Önerilen temel iş akışı hangisidir?",opts:["Explore → Plan → Code → Commit","Tahmin et → kodla → umut et","Sadece commit at"],correct:0,exp:"Keşfet, planla, kodla, commit'le döngüsü hataları azaltır."},
+  {type:"task",q:"İlk oturum",items:["Bir depoda Claude Code'u başlat","'Bu projeyi açıkla' diyerek keşif yap","Küçük bir değişiklik için önce plan iste","Değişikliği gözden geçirip commit'le"]}
+ ]},
+
+{id:"ccaction",track:"gelistirici",title:"Claude Code in Action",url:"https://anthropic.skilljar.com/claude-code-in-action",
+ blurb:"Gerçek geliştirme akışına entegrasyon: context, hooks, MCP, Git.",
+ overview:"Claude Code'u günlük profesyonel akışa gömme; bağlam mühendisliği, otomasyon ve entegrasyonlar.",
+ notes:[
+  {t:"Akışa gömme",d:"Tekrarlayan geliştirme işlerini araca devrederek gerçek projede hız kazan."},
+  {t:"Hooks",d:"Belirli olaylarda otomatik komut çalıştırır (ör. her değişiklikte test koşturma)."},
+  {t:"MCP sunucuları",d:"Dış servisleri (veritabanı, API, dosya) Claude Code'a bağlayan köprü."},
+  {t:"GitHub akışları",d:"Issue açma, PR oluşturma ve kod inceleme adımlarını yürütebilir."},
+  {t:"Bağlam mühendisliği",d:"Modele neyi verip neyi vermeyeceğini bilinçli seçmek; gürültüyü azaltmak."},
+  {t:"Claude Code SDK",d:"Aracı kendi uygulama ve otomasyonlarına programatik olarak gömebilirsin."},
+  {t:"Thinking vs Planning",d:"Derin düşünme zor problem için; planlama çok adımlı işi yapılandırmak için."},
+  {t:"Güvenlik",d:"Çalıştırılan komutları ve verilen izinleri daima gözden geçir."}
+ ],
+ acts:[
+  {type:"quiz",q:"'Planning mode' ne zaman tercih edilir?",opts:["Tek satırlık düzeltmede","Çok adımlı bir işi önce yapılandırmak için","Hiçbir zaman"],correct:1,exp:"Planlama, çok adımlı/karmaşık işleri önce kurgulamak içindir."},
+  {type:"task",q:"İş akışına göm",items:["Bir GitHub deposunu bağla","Bir hook ile otomatik test ekle","Bir MCP sunucusu bağlayıp dış veri çek","Çok adımlı görevi planlama modunda yürüt"]}
+ ]},
+
+{id:"api",track:"gelistirici",title:"Building with the Claude API",url:"https://anthropic.skilljar.com/claude-with-the-anthropic-api",
+ blurb:"Kimlik doğrulamadan tool use, RAG, prompt caching ve agent desenlerine tüm API.",
+ overview:"En kapsamlı teknik kurs. Claude API'nin tamamı: erişim, prompt mühendisliği ve değerlendirmesi, tool use, RAG, gelişmiş özellikler, MCP ve agent mimarileri. (Ön koşul: Python ve JSON.)",
+ notes:[
+  {h:"API'ye erişim"},
+  {t:"API anahtarı",d:"Anthropic Console'dan alınır. Gizli tut, koda gömme, paylaşma."},
+  {t:"/v1/messages",d:"Temel uç nokta. Bir mesaj listesi gönderir, yanıt alırsın."},
+  {t:"Mesaj rolleri",d:"<code>user</code> ve <code>assistant</code> sırayla. Bağlamı sen taşırsın."},
+  {t:"Çok turlu sohbet",d:"Model hafızasızdır; geçmişi her istekte tekrar gönderirsin."},
+  {t:"System prompt",d:"Modelin rolünü ve davranış kurallarını baştan belirleyen talimat."},
+  {t:"Temperature",d:"Düşük değer = tutarlı/öngörülebilir; yüksek = yaratıcı/çeşitli."},
+  {t:"Streaming",d:"Yanıtı parça parça akıtır; kullanıcıya daha hızlı hissettirir."},
+  {t:"Yapılandırılmış çıktı",d:"JSON gibi sabit formatı istemde net belirterek elde edersin."},
+  {h:"Prompt değerlendirme (eval)"},
+  {t:"Eval nedir",d:"İstemlerin kalitesini test verisiyle ölçme; tahminle değil veriyle ilerleme."},
+  {t:"Test veri seti",d:"Girdi + beklenen çıktı çiftleri; istemini bunlara karşı sınarsın."},
+  {t:"Model tabanlı puanlama",d:"Çıktıyı başka bir modele değerlendirtme (kalite, doğruluk)."},
+  {t:"Kod tabanlı puanlama",d:"Çıktıyı kurallarla/kodla otomatik kontrol etme (ör. format doğru mu)."},
+  {h:"Prompt mühendisliği"},
+  {t:"Açık ve net ol",d:"Belirsizliği azalt; ne istediğini doğrudan söyle."},
+  {t:"Spesifik ol",d:"Hedef, kısıt ve format ne kadar somutsa sonuç o kadar isabetli."},
+  {t:"XML etiketleri",d:"Girdiyi <code>&lt;etiket&gt;</code> ile bölmek modelin yapıyı kavramasını kolaylaştırır."},
+  {t:"Örnek ver",d:"Bir-iki iyi örnek (few-shot) beklentini en net anlatan yoldur."},
+  {h:"Tool use (araç kullanımı)"},
+  {t:"Tool use",d:"Modele fonksiyon tanımlarsın; o çağırır, sen çalıştırıp sonucu geri verirsin."},
+  {t:"Tool şeması",d:"Aracın adı, açıklaması ve parametreleri JSON şemasıyla tanımlanır."},
+  {t:"Tool döngüsü",d:"Model aracı çağırır → sonucu geri gönderirsin → yanıtını sürdürür."},
+  {t:"Çoklu araç",d:"Birden çok araç tanımlayıp modelin doğru olanı seçmesini sağlarsın."},
+  {t:"Web search tool",d:"Modelin güncel bilgi için internette aramasını sağlayan hazır araç."},
+  {h:"RAG ve agentik arama"},
+  {t:"RAG",d:"Kendi belgelerinden ilgili parçayı bulup modele bağlam olarak verme."},
+  {t:"Chunking",d:"Uzun metni anlamlı küçük parçalara bölmek; arama isabetini artırır."},
+  {t:"Embedding",d:"Metni vektöre çevirip anlamsal benzerlikle aramak."},
+  {t:"BM25",d:"Kelime tabanlı klasik arama. Embedding ile birlikte güçlü sonuç verir."},
+  {h:"Claude'un özellikleri"},
+  {t:"Extended thinking",d:"Zor sorularda model daha uzun/derin akıl yürütür."},
+  {t:"Görsel & PDF",d:"Resim ve PDF'i doğrudan girdi olarak işleyebilir."},
+  {t:"Citations",d:"Yanıtı kaynak belgeye dayandırıp atıf üretme."},
+  {t:"Prompt caching",d:"Tekrarlayan uzun bağlamı önbelleğe alır; maliyeti ve gecikmeyi düşürür."},
+  {t:"Code execution & Files API",d:"Kod çalıştırma ve dosya işleme yetenekleri."},
+  {h:"Agent ve workflow"},
+  {t:"Workflow vs agent",d:"Workflow sabit/önceden tanımlı akış; agent kararı modele bırakır."},
+  {t:"Paralelleştirme",d:"Bağımsız alt görevleri aynı anda çalıştırma deseni."},
+  {t:"Zincirleme",d:"Bir adımın çıktısını sonrakine besleme deseni."},
+  {t:"Yönlendirme",d:"Girdiyi türüne göre doğru alt akışa dağıtma deseni."}
+ ],
+ acts:[
+  {type:"quiz",q:"'Tool use' temelde ne sağlar?",opts:["Yanıtı renklendirir","Modelin tanımlı fonksiyonları çağırıp gerçek iş yapmasını","API'yi yavaşlatır"],correct:1,exp:"Model aracı çağırır, sen çalıştırıp sonucu geri verirsin."},
+  {type:"quiz",q:"'Prompt caching' neyi azaltır?",opts:["Yanıt kalitesini","Tekrarlayan uzun bağlamın maliyet ve gecikmesini","Model sayısını"],correct:1,exp:"Tekrar eden bağlamı önbelleğe alarak token maliyetini ve gecikmeyi düşürür."},
+  {type:"quiz",q:"RAG ne işe yarar?",opts:["Modeli yeniden eğitir","Kendi belgelerinden ilgili parçayı bulup bağlam verir","Sıcaklığı ayarlar"],correct:1,exp:"İlgili metni getirip modele bağlam olarak vererek doğruluğu artırır."},
+  {type:"task",q:"İlk API çağrın",items:["Console'da API anahtarı oluştur (paylaşma)","Tek mesajlık basit istek gönder","System prompt ekleyip davranışı değiştir","Basit bir tool tanımlayıp modele çağırt"]}
+ ]},
+
+{id:"mcp",track:"gelistirici",title:"Introduction to MCP",url:"https://anthropic.skilljar.com/introduction-to-model-context-protocol",
+ blurb:"Python ile sıfırdan MCP sunucu/istemci. Üç temel: tools, resources, prompts.",
+ overview:"Model Context Protocol'ün ne olduğunu ve Python SDK ile sunucu/istemci kurmayı öğretir. (Ön koşul: Python, JSON, HTTP temel bilgisi.)",
+ notes:[
+  {t:"MCP nedir",d:"Claude'u dış servislere bağlayan açık, standart bir protokol."},
+  {t:"Neden gerekli",d:"Her entegrasyonu sıfırdan yazmak yerine ortak bir 'dil' sunar; iş yükünü sunucuya kaydırır."},
+  {t:"Mimari",d:"İstemci (client) ile sunucu (server) konuşur. Sunucu yetenekleri sağlar, istemci kullanır."},
+  {t:"Transport-agnostik",d:"İletişim taşıma katmanından bağımsızdır: yerelde <code>stdio</code>, uzakta HTTP/SSE."},
+  {t:"Üç primitif",d:"MCP'nin temeli: tools, resources, prompts."},
+  {t:"Tools (model-kontrollü)",d:"Modelin çağırdığı eylemler (ör. dosya düzenle, sorgu çalıştır)."},
+  {t:"Resources (uygulama-kontrollü)",d:"Salt-okunur veri. Statik URI ya da parametreli (şablonlu) URI olabilir."},
+  {t:"Prompts (kullanıcı-kontrollü)",d:"Yaygın işler için hazır, kaliteli istem şablonları."},
+  {t:"Python SDK",d:"Decorator'larla araç tanımlarsın; JSON şemayı elle yazmana gerek kalmaz."},
+  {t:"Type hints & Field",d:"Parametreleri tip ipuçları ve açıklamalarla tanımlarsın; SDK şemayı üretir."},
+  {t:"Server Inspector",d:"Tarayıcı tabanlı araç; sunucunu çalıştırmadan test edip hata ayıklarsın."},
+  {t:"İstemci uygulama",d:"Kaynakları okurken MIME tipini (JSON/metin) doğru işlemek gerekir."},
+  {t:"Hangisi ne zaman",d:"Eylem için tool, veri için resource, hazır talimat için prompt."}
+ ],
+ acts:[
+  {type:"quiz",q:"MCP'nin üç temel primitifi nedir?",opts:["Tools, Resources, Prompts","Tokens, Weights, Layers","Pages, Forms, Buttons"],correct:0,exp:"Tools (eylem), resources (veri), prompts (şablon)."},
+  {type:"quiz",q:"Resources nasıl bir primitiftir?",opts:["Model-kontrollü eylem","Uygulama-kontrollü salt-okunur veri","Kullanıcı-kontrollü şablon"],correct:1,exp:"Resources, salt-okunur veriyi (statik veya şablonlu URI) sunar."},
+  {type:"task",q:"Minik MCP sunucusu",items:["Python ortamı kur, MCP SDK yükle","Decorator ile tek bir tool tanımla","Server Inspector ile test et","Bir istemciyle bağlanıp aracı çağır"]}
+ ]},
+
+{id:"mcpadv",track:"gelistirici",title:"MCP: Advanced Topics",url:"https://anthropic.skilljar.com/model-context-protocol-advanced-topics",
+ blurb:"Sampling, notifications, dosya erişimi ve transport — production MCP.",
+ overview:"Production seviyesinde MCP: ileri desenler ve sağlam, güvenli sunucu geliştirme.",
+ notes:[
+  {t:"Sampling",d:"Sunucunun, istemci üzerinden modelden çıktı istemesi; sunucu tarafı 'akıl yürütme'."},
+  {t:"Notifications",d:"Asenkron olay/durum bildirimleri; uzun işlerde ilerleme yayınlama."},
+  {t:"Dosya sistemi erişimi",d:"Güvenli sınırlar içinde dosya okuma/yazma yeteneği."},
+  {t:"Transport mekanizmaları",d:"İletişimin nasıl taşındığı: yerel <code>stdio</code>, uzak için HTTP/SSE."},
+  {t:"Production",d:"Hata yönetimi, kimlik doğrulama ve ölçeklenmeyi planla."},
+  {t:"Güvenlik",d:"Yetki sınırlarını daralt, gelen girdiyi doğrula."},
+  {t:"Bağlam enjeksiyonu",d:"Konuşmaya doğru veriyi otomatik ekleyerek yanıtı zenginleştirme."}
+ ],
+ acts:[
+  {type:"quiz",q:"'Transport mechanism' neyi belirler?",opts:["İstemci-sunucu iletişiminin nasıl taşındığını","Modelin rengini","Sıcaklık değerini"],correct:0,exp:"Yerelde stdio, uzakta HTTP/SSE yaygındır."},
+  {type:"task",q:"Gelişmiş özellik ekle",items:["Bir resource ekleyip dosya okut","Notifications ile durum yayınla","HTTP/SSE transport dene","Hata durumlarını güvenli raporlat"]}
+ ]},
+
+{id:"skills",track:"gelistirici",title:"Introduction to Agent Skills",url:"https://anthropic.skilljar.com/introduction-to-agent-skills",
+ blurb:"SKILL.md ile yeniden kullanılabilir, otomatik tetiklenen yetenekler.",
+ overview:"Claude Code'da Skills oluşturma, yapılandırma ve paylaşma; doğru anda otomatik uygulanan talimat paketleri.",
+ notes:[
+  {t:"Skill nedir",d:"Claude'un doğru görevde otomatik uyguladığı, yeniden kullanılabilir talimat paketi."},
+  {t:"SKILL.md",d:"Markdown dosyası: ad, açıklama ve adım adım talimatları içerir."},
+  {t:"Otomatik tetikleme",d:"<code>description</code> alanı modele 'bu skill ne zaman kullanılır'ı anlatır."},
+  {t:"İyi açıklama",d:"Tetiklemenin isabeti, açıklamanın netliğine bağlıdır."},
+  {t:"Klasör yapısı",d:"Skill dosyası + yardımcı dosyalar bir arada paketlenir."},
+  {t:"Yeniden kullanım",d:"Bir kez yaz, birçok görevde/projede tekrar kullan."},
+  {t:"Paylaşım",d:"Skill'leri ekip ya da klasörle dağıtarak standartlaştırırsın."},
+  {t:"Sorun giderme",d:"Skill tetiklenmiyorsa önce açıklamayı netleştir."}
+ ],
+ acts:[
+  {type:"quiz",q:"Bir Skill nasıl tanımlanır?",opts:["Markdown dosyasıyla (SKILL.md)","Resim dosyasıyla","Tanımlanamaz, gömülüdür"],correct:0,exp:"SKILL.md, Claude'un doğru anda uyguladığı Markdown talimatlarıdır."},
+  {type:"task",q:"İlk Skill'in",items:["SKILL.md oluştur, net bir açıklama yaz","Adım adım iş akışı tanımla","Doğru görevde tetiklendiğini gözle","Bir klasör/ekiple paylaşılabilir yap"]}
+ ]},
+
+{id:"subagents",track:"gelistirici",title:"Introduction to Subagents",url:"https://anthropic.skilljar.com/introduction-to-subagents",
+ blurb:"İzole alt-ajanlarla görev delege et, ana bağlamı temiz tut.",
+ overview:"Claude Code'da subagent kullanma ve oluşturma; bağlamı yönetme ve özel iş akışları kurma.",
+ notes:[
+  {t:"Subagent nedir",d:"Ana sohbetten izole, kendi bağlam penceresi olan yardımcı ajan."},
+  {t:"Neden",d:"Ağır/dağıtıcı işleri ona devrederek ana konuşmayı odaklı ve temiz tutarsın."},
+  {t:"Ayrı bağlam",d:"Kendi penceresinde çalışır; ürettiği gürültüyü ana sohbete taşımaz."},
+  {t:"Delege",d:"Araştırma, geniş arama gibi işleri subagent'a verirsin."},
+  {t:"Yapılandırılmış çıktı",d:"Sonucu düzenli biçimde (ör. JSON) istemek entegrasyonu kolaylaştırır."},
+  {t:"Engel raporlama",d:"Takıldığında durumu açıkça bildirir."},
+  {t:"Ne zaman kullanma",d:"Basit, tek adımlık işte gereksiz karmaşıklık ekler."},
+  {t:"Paralel kullanım",d:"Birden çok subagent farklı alt görevde aynı anda çalışabilir."}
+ ],
+ acts:[
+  {type:"quiz",q:"Subagent'ın temel faydası nedir?",opts:["Ana sohbeti dağıtmak","İzole bağlamda delege edip ana konuşmayı temiz tutmak","Yanıtı yavaşlatmak"],correct:1,exp:"Ayrı bağlam penceresinde çalışır; ana konuşma odaklı kalır."},
+  {type:"task",q:"Delege et",items:["Bir araştırma görevini subagent'a ver","Sonucu JSON gibi yapılandırılmış iste","Ana akışta yalnızca özeti kullan","İki subagent'ı farklı alt göreve ayır"]}
+ ]},
+
+{id:"cowork",track:"gelistirici",title:"Introduction to Claude Cowork",url:"https://anthropic.skilljar.com/introduction-to-claude-cowork",
+ blurb:"Gerçek dosya ve projelerinde Claude ile çalış; görev döngüsü, plugins, skills.",
+ overview:"Geliştirici olmayan bilgi işçileri için agentik masaüstü uygulaması Cowork ile gerçek işlerde verimli olma.",
+ notes:[
+  {t:"Cowork nedir",d:"Bilgi işçileri için agentik masaüstü uygulaması; gerçek dosyalarınla çok adımlı iş yapar."},
+  {t:"Görev döngüsü",d:"Hedef → adımları planla → uygula → sonucu gözden geçir/onayla."},
+  {t:"Gerçek dosyalar",d:"Kendi belge, klasör ve projelerin üzerinde doğrudan çalışır."},
+  {t:"Plugins & skills",d:"Yetenekleri eklenti ve skill'lerle genişletirsin."},
+  {t:"Araştırma akışı",d:"Çok kaynaklı araştırma ve dosya iş akışlarını yürütür."},
+  {t:"Sorumlu yönlendirme",d:"Çok adımlı işi adım adım onaylayarak güvenle ilerletirsin."},
+  {t:"İlk hafta",d:"Tasarım, daha ilk haftadan verimli olmana odaklı."}
+ ],
+ acts:[
+  {type:"quiz",q:"Cowork kimler için?",opts:["Sadece yazılım geliştiriciler","Bilgi işçileri / agentik masaüstü çalışması","Sadece oyun geliştiriciler"],correct:1,exp:"Geliştirici olmayan bilgi işçileri için tasarlanmış agentik masaüstü uygulaması."},
+  {type:"task",q:"İlk Cowork akışı",items:["Gerçek bir dosyayla görev başlat","Çok adımlı bir işi yönlendir (ör. rapor + özet)","Bir plugin/skill çalıştır","Adımları gözden geçirip onayla"]}
+ ]},
+
+{id:"bedrock",track:"gelistirici",title:"Claude with Amazon Bedrock",url:"https://anthropic.skilljar.com/claude-in-amazon-bedrock",
+ blurb:"AWS Bedrock ortamında Claude kullanma — AWS için resmi akreditasyon eğitimi.",
+ overview:"Claude'u AWS'nin yönetilen model servisi Bedrock üzerinden kurumsal altyapıda kullanma.",
+ notes:[
+  {t:"Bedrock nedir",d:"AWS'nin yönetilen temel model servisi; Claude'u barındırır."},
+  {t:"Avantaj",d:"AWS kimlik, ağ ve güvenlik kontrolleriyle entegre kurumsal kullanım."},
+  {t:"Erişim",d:"Bedrock konsolundan ilgili Claude modeline erişim talep edersin."},
+  {t:"Bölge & model kimliği",d:"Doğru region ve model ID'sini seçmek gerekir."},
+  {t:"SDK",d:"AWS SDK üzerinden programatik çağrı yaparsın."},
+  {t:"Veri konumu",d:"Veri kendi AWS hesabının sınırları içinde işlenir."},
+  {t:"Maliyet",d:"Kullanım bazlı faturalanır; kota ve limitleri izle."}
+ ],
+ acts:[
+  {type:"quiz",q:"Bedrock'un bir avantajı nedir?",opts:["Modeli kendin eğitirsin","AWS güvenlik/altyapısıyla entegre çalışır","İnternet gerektirmez"],correct:1,exp:"Mevcut AWS kimlik, ağ ve güvenlik altyapısıyla bütünleşir."},
+  {type:"task",q:"Bedrock'ta dene",items:["Konsolda Claude erişimi talep et","Bölge ve model kimliğini doğru seç","Konsoldan test isteği gönder","SDK ile aynı çağrıyı koddan yap"]}
+ ]},
+
+{id:"vertex",track:"gelistirici",title:"Claude with Google Vertex AI",url:"https://anthropic.skilljar.com/claude-with-google-vertex",
+ blurb:"Google Cloud Vertex AI üzerinden Anthropic modelleriyle çalışma.",
+ overview:"Claude'u Google Cloud'un yönetilen AI platformu Vertex AI üzerinden kullanma.",
+ notes:[
+  {t:"Vertex AI nedir",d:"Google Cloud'un yönetilen yapay zeka platformu."},
+  {t:"Claude erişimi",d:"Model Garden'dan ilgili Anthropic modelini etkinleştirirsin."},
+  {t:"Proje & bölge",d:"Bir GCP projesi ve region yapılandırman gerekir."},
+  {t:"Kimlik",d:"GCP kimlik doğrulamasıyla (service account vb.) çağrı yaparsın."},
+  {t:"SDK / REST",d:"İstemci kütüphaneleri veya REST ile entegre olursun."},
+  {t:"Kota & maliyet",d:"Sınır ve fiyatlandırmayı önceden gözden geçir."}
+ ],
+ acts:[
+  {type:"quiz",q:"Vertex'te tipik ilk adım nedir?",opts:["Proje/bölge yapılandırıp model erişimi açmak","Modeli sıfırdan yazmak","Veriyi herkese açmak"],correct:0,exp:"Önce GCP projesi, bölge ve model erişimi; sonra API/SDK çağrıları."},
+  {type:"task",q:"Vertex'te dene",items:["GCP'de Vertex AI'ı etkinleştir","Anthropic modeline erişim aç","Bölge + model kimliğiyle test isteği gönder","Kota ve maliyeti gözden geçir"]}
+ ]},
+
+/* ===== AI FLUENCY ===== */
+{id:"fluency",track:"fluency",title:"AI Fluency: Framework & Foundations",url:"https://anthropic.skilljar.com/ai-fluency-framework-foundations",
+ blurb:"AI ile etkili, verimli, etik ve güvenli işbirliği — 4D çerçevesi.",
+ overview:"Anthropic'in akademisyenlerle (Prof. Joseph Feller, Prof. Rick Dakan) geliştirdiği temel kurs. Düğmeye basmayı değil, AI ile düşünmeyi öğretir.",
+ notes:[
+  {t:"AI Fluency",d:"AI ile etkili, verimli, etik ve güvenli çalışabilme becerisi. Araç güçlü; iyi kullanmak ayrı bir yetkinlik."},
+  {t:"Neden gerekli",d:"AI'yı kullanmak kolay; iyi sonuç almak ve riskleri yönetmek öğrenilen bir beceri."},
+  {t:"4D çerçevesi",d:"Dört temel yetkinlik: Delegation, Description, Discernment, Diligence."},
+  {t:"Delegation (Devretme)",d:"Hangi işi AI'ya, hangisini insana vereceğine bilinçli karar verme."},
+  {t:"Description (Tarif etme)",d:"AI'dan ne istediğini net, yapılandırılmış biçimde anlatma — yani iyi istem."},
+  {t:"Discernment (Ayırt etme)",d:"Çıktıyı eleştirel değerlendirme: doğru mu, eksik mi, önyargılı mı?"},
+  {t:"Diligence (Özen)",d:"Etik, doğruluk ve sorumluluk: kaynak kontrolü, gizlilik, şeffaflık."},
+  {t:"Tarif–Ayırt etme döngüsü",d:"Tarif et → çıktıyı değerlendir → tarifi düzelt → tekrar. İyileşme buradan gelir."},
+  {t:"Üretken AI temeli",d:"Olasılıkla metin/görsel üreten sistemlerin nasıl çalıştığının temel mantığı."},
+  {t:"Yetenek & sınır",d:"Modelin nerede güçlü, nerede yanılabilir olduğunu bilmek doğru delegasyonun anahtarı."},
+  {t:"Hedef (4 sonuç)",d:"4D'nin amacı: Effective, Efficient, Ethical, Safe kullanım."}
+ ],
+ acts:[
+  {type:"quiz",q:"4D çerçevesi neyi temsil eder?",opts:["Delegation, Description, Discernment, Diligence","Easy, Early, Endless, Exact","Edit, Export, Email, End"],correct:0,exp:"4D yetkinlikleri: Devretme, Tarif, Ayırt etme, Özen. Hedefleri (etkili/verimli/etik/güvenli) bunlar sağlar."},
+  {type:"quiz",q:"'Discernment' ne demektir?",opts:["AI'ya görev vermek","Çıktıyı eleştirel değerlendirmek","İstem yazmak"],correct:1,exp:"Discernment, çıktının kalitesini/doğruluğunu ayırt etme becerisidir."},
+  {type:"task",q:"4D ile değerlendir",items:["Bir işini seç: AI'ya delege edilebilir mi? (Delegation)","En iyi sonucu veren istemi tasarla (Description)","Çıktıyı eleştirel kontrol et (Discernment)","Etik/gizlilik ve doğruluğu denetle (Diligence)"]}
+ ]},
+
+{id:"flu-edu",track:"fluency",title:"AI Fluency for Educators",url:"https://anthropic.skilljar.com/ai-fluency-for-educators",
+ blurb:"Eğitimciler için AI Fluency'i öğretim pratiğine taşıma.",
+ overview:"Öğretim üyeleri, tasarımcılar ve eğitim liderleri için AI Fluency'i derse ve kurum stratejisine uygulama.",
+ notes:[
+  {t:"Amaç",d:"Eğitimcilerin AI'yı kendi öğretim pratiğine ve kurum stratejisine taşıması."},
+  {t:"Uygun kullanım",d:"Ders materyali taslağı, geri bildirim üretimi ve içeriği seviyeye göre farklılaştırma."},
+  {t:"Sınır",d:"Öğrenci yerine düşünmek değil; öğrenmeyi destekleyen bir araç olarak konumlamak."},
+  {t:"Değerlendirme",d:"Rubrik taslağı oluşturup AI çıktısını insan gözüyle denetlemek."},
+  {t:"Akademik dürüstlük",d:"Sınıf için net kullanım kuralları belirlemek."},
+  {t:"Kurumsal strateji",d:"Politika, eğitim ve sorumlu kullanım çerçevesi tasarlamak."}
+ ],
+ acts:[
+  {type:"quiz",q:"Eğitimci için en uygun kullanım hangisidir?",opts:["Öğrenci yerine ödevi yapmak","Materyal taslağı, geri bildirim ve farklılaştırma","Notları gizlemek"],correct:1,exp:"AI; ders tasarımı, geri bildirim ve uyarlama desteğinde güçlüdür."},
+  {type:"task",q:"Derse uygula",items:["Bir ders için öğrenme çıktıları taslağı yaz","Konuyu üç farklı seviyeye uyarlat","Bir değerlendirme rubriği taslağı hazırlat","Akademik dürüstlük kurallarını netleştir"]}
+ ]},
+
+{id:"flu-stu",track:"fluency",title:"AI Fluency for Students",url:"https://anthropic.skilljar.com/ai-fluency-for-students",
+ blurb:"Öğrenciler için sorumlu AI işbirliğiyle öğrenmeyi güçlendirme.",
+ overview:"Öğrencilerin AI'yı öğrenmeyi derinleştirmek, kariyer planlamak ve başarı için sorumluca kullanması.",
+ notes:[
+  {t:"Amaç",d:"Sorumlu AI işbirliğiyle öğrenmeyi, kariyeri ve akademik başarıyı güçlendirmek."},
+  {t:"Anlamak için kullan",d:"Kavramı açıklatıp sonra kendi cümlelerinle yaz; kopyala-yapıştır değil."},
+  {t:"Geri bildirim al",d:"Kendi metnine yapıcı eleştiri isteyerek geliştir."},
+  {t:"Öğreterek öğren",d:"Konuyu AI'ya anlatarak anladığını test et (Feynman tekniği)."},
+  {t:"Dürüstlük",d:"Emeği ve kaynağı koru; AI desteğini şeffaf kullan."},
+  {t:"Kariyer",d:"CV, başvuru mektubu ve mülakat hazırlığında taslak desteği."}
+ ],
+ acts:[
+  {type:"quiz",q:"Öğrenci için sorumlu kullanım nedir?",opts:["Cevabı kopyalayıp kendi işiymiş gibi sunmak","Açıklatıp sonra kendi cümleleriyle yazmak","Hiç kullanmamak"],correct:1,exp:"AI bir anlama/geri bildirim ortağıdır; öğrenmeyi derinleştirir."},
+  {type:"task",q:"Öğrenmeyi hızlandır",items:["Zor bir kavramı basitleştirt","Kendi metnine yapıcı geri bildirim al","Konuyu AI'ya anlatarak test et","Bir başvuru taslağını geliştir"]}
+ ]},
+
+{id:"flu-np",track:"fluency",title:"AI Fluency for Nonprofits",url:"https://anthropic.skilljar.com/ai-fluency-for-nonprofits",
+ blurb:"STK'larda misyona sadık kalarak etki ve verimi artırma.",
+ overview:"Kaynağı kısıtlı STK'lar için AI fluency; misyon ve değerlerden ödün vermeden verimlilik.",
+ notes:[
+  {t:"Amaç",d:"STK'larda etki ve verimi artırırken misyon ve değerlere sadık kalmak."},
+  {t:"Hızlı kazanım",d:"Bağış mektubu, faaliyet raporu ve içerik taslaklarını hızlandırmak."},
+  {t:"Sınırlı kaynak",d:"Küçük ekiplere en çok zaman kazandıran rutin işlere odaklanmak."},
+  {t:"Değer hizalama",d:"Çıktıyı kurum misyonu ve tonuyla uyumlu hale getirmek."},
+  {t:"Veri gizliliği",d:"Bağışçı/danışan verisini korumak; hassas bilgiyi paylaşmamak."}
+ ],
+ acts:[
+  {type:"quiz",q:"STK için en hızlı kazanım genelde nedir?",opts:["Bağış mektubu, rapor, içerik taslakları","Tüm kararları otomatikleştirmek","Bağışçı verisini açmak"],correct:0,exp:"İletişim ve içerik taslakları sınırlı ekiplere büyük zaman kazandırır."},
+  {type:"task",q:"Etkini artır",items:["Bir bağış kampanyası mesajı taslakla","Faaliyet raporunu sade bir özete çevir","Gönüllü duyurusunu üç tonla yazdır","Misyona uygunluğu denetle"]}
+ ]},
+
+{id:"flu-sb",track:"fluency",title:"AI Fluency for Small Businesses",url:"https://anthropic.skilljar.com/ai-fluency-for-small-businesses",
+ blurb:"Küçük işletmelerde AI ile verim ve etkiyi artırma.",
+ overview:"Küçük işletmelerin günlük işlerde AI'yı verimli ve değerlerine uygun kullanması.",
+ notes:[
+  {t:"Amaç",d:"Küçük işletmede verimlilik ve etkiyi artırmak."},
+  {t:"Nereden başla",d:"Tekrarlayan rutin işler: e-posta, içerik üretimi, özetleme."},
+  {t:"Pazarlama",d:"Sosyal medya gönderileri ve ürün metinlerini varyantlarla üretme."},
+  {t:"Müşteri iletişimi",d:"Yanıt ve şablon taslaklarıyla iletişimi hızlandırma."},
+  {t:"Ölçme",d:"Kazanılan zamanı takip edip en verimli kullanımı belirleme."}
+ ],
+ acts:[
+  {type:"quiz",q:"Küçük işletme AI'yı önce nerede kullanmalı?",opts:["Tekrarlayan rutin işlerde","Sadece büyük stratejik kararlarda","Hiçbir yerde"],correct:0,exp:"En yüksek getiri rutin iletişim, içerik ve özetleme işlerindedir."},
+  {type:"task",q:"İşine kat",items:["Bir müşteri e-postası şablonu oluştur","Sosyal medya gönderisini üç varyantla üret","Haftalık bir görevi AI'ya delege et","Kazandığın zamanı not et"]}
+ ]},
+
+{id:"teach-flu",track:"fluency",title:"Teaching AI Fluency",url:"https://anthropic.skilljar.com/teaching-ai-fluency",
+ blurb:"Eğitmen liderliğindeki ortamlarda AI Fluency öğretme ve ölçme.",
+ overview:"AI Fluency'i sınıf/atölye gibi eğitmen liderliğindeki ortamlarda öğretmek ve değerlendirmek.",
+ notes:[
+  {t:"Amaç",d:"AI Fluency'i eğitmen liderliğinde öğretmek ve değerlendirmek."},
+  {t:"Senaryo tasarımı",d:"Gerçekçi durumlarla öğrencilere karar verme pratiği yaptırmak."},
+  {t:"Öğrenme çıktıları",d:"Net ve ölçülebilir hedefler tanımlamak."},
+  {t:"Değerlendirme",d:"4D yetkinliklerine dayalı bir rubrikle ölçmek."},
+  {t:"Akran geri bildirimi",d:"Öğrencilerin birbirinin çıktısını değerlendirmesi."}
+ ],
+ acts:[
+  {type:"quiz",q:"Senaryo tasarımının amacı nedir?",opts:["Ezbere yönlendirmek","Gerçekçi durumlarda karar ve değerlendirme pratiği","Sadece puan vermek"],correct:1,exp:"Senaryolar, AI'yı ne zaman/nasıl kullanacağını uygulamayla öğretir."},
+  {type:"task",q:"Bir oturum tasarla",items:["Net bir öğrenme çıktısı belirle","Gerçekçi bir uygulama senaryosu yaz","4D'ye dayalı rubrik hazırla","Akran geri bildirim adımı ekle"]}
+ ]}
+];
+
+/* ---------------- RENDER ---------------- */
+const main=document.getElementById('main');
+let filter='all', query='';
+
+function matches(c){
+  if(!query) return true;
+  const q=query.toLowerCase();
+  if(c.title.toLowerCase().includes(q)||c.blurb.toLowerCase().includes(q)||(c.overview||'').toLowerCase().includes(q))return true;
+  return c.notes.some(n=>(n.t&&n.t.toLowerCase().includes(q))||(n.d&&n.d.toLowerCase().includes(q))||(n.h&&n.h.toLowerCase().includes(q)));
+}
+
+function render(){
+  main.innerHTML='';
+  if(filter==='final'){renderExam();return;}
+  const order=filter==='all'?['temel','gelistirici','fluency']:[filter];
+  let any=false;
+  order.forEach(tk=>{
+    const list=COURSES.filter(c=>c.track===tk&&matches(c));
+    if(!list.length)return;
+    any=true;
+    const sec=document.createElement('section');
+    sec.innerHTML=`<div class="track-title">${TRACKS[tk].title}</div><div class="track-note">${TRACKS[tk].note}</div>`;
+    const grid=document.createElement('div');grid.className='grid';
+    list.forEach(c=>{
+      const idx=COURSES.indexOf(c)+1;
+      const el=document.createElement('article');
+      el.className='card'+(completed[c.id]?' done':'');
+      el.innerHTML=`<span class="num">KURS ${String(idx).padStart(2,'0')}</span>
+        <h3>${c.title}</h3><p>${c.blurb}</p>
+        <div class="foot"><span class="badge">${c.notes.filter(n=>n.t).length} not · ${c.acts.length} alıştırma</span>
+        <span class="arrow">Aç →</span></div>`;
+      el.onclick=()=>openCourse(c.id);
+      grid.appendChild(el);
+    });
+    sec.appendChild(grid);main.appendChild(sec);
+  });
+  if(!any){const d=document.createElement('div');d.className='empty';d.textContent='"'+query+'" için sonuç yok. Farklı bir kelime dene.';main.appendChild(d);}
+  updateProgress();
+}
+
+function updateProgress(){
+  const total=COURSES.length,done=Object.keys(completed).length,pct=Math.round(done/total*100);
+  document.getElementById('barFill').style.width=pct+'%';
+  document.getElementById('pctText').textContent=pct+'%';
+  document.getElementById('countText').textContent=done+' / '+total+' kurs';
+}
+
+const completed={};
+const overlay=document.getElementById('overlay'),sheet=document.getElementById('sheet');
+
+function openCourse(id){
+  const c=COURSES.find(x=>x.id===id),idx=COURSES.indexOf(c)+1;
+  let notesHtml='';
+  c.notes.forEach(n=>{
+    if(n.h){notesHtml+=`<div class="nhead">${n.h}</div>`;}
+    else{notesHtml+=`<div class="note"><div class="nt">${n.t}</div><div class="nd">${n.d}</div></div>`;}
+  });
+  let actsHtml='';
+  c.acts.forEach((a,i)=>{
+    if(a.type==='quiz'){
+      actsHtml+=`<div class="act"><span class="act-tag tag-quiz">Quiz</span><h4>${a.q}</h4>`;
+      a.opts.forEach((o,oi)=>{actsHtml+=`<button class="opt" data-a="${i}" data-o="${oi}" data-k="${a.correct}" data-c="${id}">${o}</button>`;});
+      actsHtml+=`<div class="explain" id="exp-${id}-${i}">${a.exp}</div></div>`;
+    }else{
+      actsHtml+=`<div class="act"><span class="act-tag tag-task">Uygulamalı Görev</span><h4>${a.q}</h4><ul class="checklist">`;
+      a.items.forEach(it=>{actsHtml+=`<li><span class="box"></span><span class="txt">${it}</span></li>`;});
+      actsHtml+=`</ul></div>`;
+    }
+  });
+  const doneNow=!!completed[id];
+  sheet.innerHTML=`
+    <div class="sheet-head">
+      <button class="close" onclick="closeSheet()">×</button>
+      <span class="num">KURS ${String(idx).padStart(2,'0')} · ${TRACKS[c.track].title}</span>
+      <h2>${c.title}</h2><p class="ov">${c.overview}</p>
+    </div>
+    <div class="sheet-body">
+      <div class="sec-label">Kısa Notlar — Türkçe</div>
+      ${notesHtml}
+      <div class="sec-label">Pekiştir</div>
+      ${actsHtml}
+      <div class="complete-row">
+        <button class="btn btn-primary ${doneNow?'is-done':''}" id="markBtn" onclick="toggleDone('${id}')">${doneNow?'✓ Tamamlandı':'Tamamlandı olarak işaretle'}</button>
+        <a class="btn btn-ghost" href="${c.url}" target="_blank" rel="noopener">Resmi kursu aç ↗</a>
+      </div>
+    </div>`;
+  overlay.classList.add('open');document.body.style.overflow='hidden';
+  sheet.scrollTop=0;
+  sheet.querySelectorAll('.opt').forEach(btn=>{
+    btn.onclick=()=>{
+      const k=+btn.dataset.k,o=+btn.dataset.o;
+      sheet.querySelectorAll(`.opt[data-a="${btn.dataset.a}"]`).forEach(b=>{b.disabled=true;if(+b.dataset.o===k)b.classList.add('correct');});
+      if(o!==k)btn.classList.add('wrong');
+      document.getElementById(`exp-${btn.dataset.c}-${btn.dataset.a}`).classList.add('show');
+    };
+  });
+  sheet.querySelectorAll('.checklist li').forEach(li=>{
+    li.onclick=()=>{li.classList.toggle('checked');li.querySelector('.box').textContent=li.classList.contains('checked')?'✓':'';};
+  });
+}
+function closeSheet(){overlay.classList.remove('open');document.body.style.overflow='';}
+overlay.onclick=e=>{if(e.target===overlay)closeSheet();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+
+function toggleDone(id){
+  if(completed[id]){delete completed[id];toast('İşaret kaldırıldı');}
+  else{completed[id]=true;toast('Harika! Kurs tamamlandı 🎉');}
+  const b=document.getElementById('markBtn');
+  b.classList.toggle('is-done',!!completed[id]);
+  b.textContent=completed[id]?'✓ Tamamlandı':'Tamamlandı olarak işaretle';
+  render();
+}
+
+document.getElementById('tabs').addEventListener('click',e=>{
+  if(!e.target.classList.contains('tab'))return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');filter=e.target.dataset.f;render();
+});
+document.getElementById('searchBox').addEventListener('input',e=>{query=e.target.value.trim();render();});
+
+let toastT;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ================= FINAL SINAV (50 soru) — dengeli çeldiriciler, karışık sıra ================= */
+/* her soru: {t:konu, q:soru, o:[3 şık], k:doğru index, e:öğretici açıklama}.
+   Şıklar eşit inandırıcılık/uzunlukta; çeldiriciler "tutarlı ama yanlış" tanımlardır.
+   Soru ve şık sırası her denemede rastgele karışır; doğru cevap konumu sabit değildir. */
+const EXAM=[
+{t:"Temeller",q:"Bir dil modeline 'şu an saat kaç?' diye sorduğunda, bağlı bir araç yoksa neden güvenilir yanıt veremez?",o:["Modelin gerçek zamana erişimi yoktur; yalnızca eğitildiği metinlerdeki örüntüleri üretir, anlık veri türetemez.","Model sistem saatini okur ama saat dilimi dönüşümünü çoğu zaman hatalı hesapladığı için sapma olur.","Model saati bilir, ancak gizlilik ilkeleri gereği zaman bilgisini paylaşmaması için kısıtlanmıştır."],k:0,e:"Doğru: mesele yetenek değil erişim; canlı saat ancak bir araç (tool) bağlanınca gelir. Çeldiriciler modele olmayan bir erişim atfeder — ne sistem saatini okur, ne de bildiği bir saati gizler; bilgi modelde hiç yoktur."},
+{t:"Sınırlar",q:"Model son derece emin bir tonla yanlış bir tarih verdi. Bunu en doğru açıklayan ifade hangisi?",o:["Modelin güven düzeyi yüksek olduğunda yanıt neredeyse her zaman doğrudur; bu nadir bir veri hatası olmalı.","Akıcı ve emin ton, olasılıkla metin üretmenin yan ürünüdür; doğrulukla bağı yoktur, model emin görünüp uydurabilir.","Model yalnızca bilmediği konularda tereddütlü konuşur; emin konuştuysa arkasında sağlam bir kaynak vardır."],k:1,e:"Doğru: güven tonu ile doğruluk birbirinden bağımsızdır. Diğer iki şık 'emin ton = doğru' yanılgısını kurar; oysa model olasılıkla üretir, en emin cümlesi bile uydurma olabilir. Kritik bilgi daima doğrulanır."},
+{t:"Bağlam",q:"Çok uzun bir raporu yapıştırıp özet istedin; özet belgenin baş kısmını tümüyle atlamış. En olası teknik sebep?",o:["Özetleme algoritması belgeleri tasarım gereği sondan başa doğru işler, bu yüzden baş kısım en sona kalıp düşer.","Girdi bağlam penceresi sınırını aşmış olabilir; sınırı aşan kısım kırpılır ve model onu hiç görmez.","Model uzun girdilerde otomatik olarak yalnızca en sık geçen kelimeleri tutar, gerisini eler."],k:1,e:"Doğru: bağlam penceresi bir seferde işlenebilen token miktarını sınırlar; taşan kısım kesilir. Diğer şıklar 'sondan başlar' ve 'sık kelimeleri tutar' gibi olmayan mekanizmalar uydurur. Çözüm: metni böl ya da RAG kullan."},
+{t:"Token",q:"Aynı işi yapan iki istemden biri ötekinden belirgin pahalıya mal oluyor. En sağlam açıklama?",o:["Pahalı olan istem daha çok token içeriyordur; maliyet işlenen token sayısıyla ölçülür.","İstemler günün saatine göre farklı fiyatlandırılır; yoğun saatlerde aynı istem pahalanır.","Daha karmaşık görünen isteme modelin ek bir 'karmaşıklık ücreti' eklemesi maliyeti yükseltir."],k:0,e:"Doğru: maliyet token (girdi+çıktı) sayısına bağlıdır; aynı anlam daha uzun yazılınca pahalanır. Diğer şıklar saat bazlı fiyat ve 'karmaşıklık ücreti' gibi gerçek olmayan kurallar uydurur."},
+{t:"Claude 101",q:"Her hafta aynı stil kurallarıyla rapor yazdırıyor, kuralları her seferinde baştan anlatıyorsun. En verimli çözüm?",o:["Kuralları kısaltıp her yeni sohbetin başına tek satır olarak elle yapıştırmak, böylece tekrarı azaltmak.","Bir Project oluşturup stil talimatını ve referans dosyaları kalıcı bağlamda tutmak; her sohbette otomatik geçerli olur.","Modelden kuralları aklında tutmasını istemek; bir kez öğretince sonraki sohbetlerde de uygular."],k:1,e:"Doğru: Projects, talimat ve dosyaları kalıcı bir alanda tutar ve otomatik uygular. Üçüncü şık yanlış: model sohbetler arası hafızasızdır, 'bir kez öğretmek' tutmaz. İlk şık tekrarı azaltır ama yine elle ekleme gerektirir."},
+{t:"Claude 101",q:"Bir kod dosyasını defalarca düzeltip her seferinde tüm metni tekrar görmeden üzerinde çalışmak istiyorsun. En uygun özellik?",o:["Temperature'ı düşürmek; böylece model kodu her seferinde aynı biçimde yeniden üretir ve değişiklik izlenir.","Web aramayı açmak; kodun güncel sürümünü her düzenlemede internetten çekip tutarlılığı korur.","Artifacts; kodu ayrı, düzenlenebilir bir panelde tutar, üzerinde tekrar tekrar çalışmayı sağlar."],k:2,e:"Doğru: Artifacts çıktıyı kalıcı, düzenlenebilir bir panelde tutar. Temperature yalnızca üretim çeşitliliğini etkiler, panel sağlamaz; web arama ise kodu 'çekip tutmaz', tamamen alakasızdır."},
+{t:"Prompt",q:"Çıktının her seferinde tutarlı bir JSON şemasında gelmesini istiyorsun. En güvenilir yöntem?",o:["İstemde beklenen şemayı açıkça tarif edip bir-iki örnek vermek; modele tam olarak hangi biçimi istediğini göstermek.","Temperature'ı 0 yapmak tek başına yeterlidir; sıfır sıcaklık çıktının geçerli JSON olmasını garanti eder.","İstemi İngilizce yazmak; model yapılandırılmış çıktıyı yalnızca İngilizcede güvenilir biçimde üretir."],k:0,e:"Doğru: formatı net tarif etmek + örnek vermek en güvenilir yoldur. Düşük temperature tutarlılığa yardım eder ama formatı tek başına garanti etmez; dilin yapılandırılmış çıktı yeteneğini belirlediği iddiası ise bir yanılgıdır."},
+{t:"Prompt",q:"İstemde &lt;belge&gt;…&lt;/belge&gt; gibi XML etiketleri kullanmanın asıl faydası nedir?",o:["Etiketler modeli daha hızlı çalıştırır, çünkü ayraçlı metin daha az işlem gücü gerektirir.","Girdinin bölümlerini ('şu kısım belge, şu kısım talimat') netleştirir; modelin yapıyı doğru ayırmasını kolaylaştırır.","Etiketli metin daha az token kullanır, böylece aynı içeriği belirgin biçimde daha ucuza gönderirsin."],k:1,e:"Doğru: XML etiketleri girdiyi yapılandırıp rolleri ayırır; faydası netliktir. 'Daha hızlı' ve 'daha az token' uydurma teknik avantajlardır — etiketler aslında birkaç token ekler."},
+{t:"Prompt",q:"Bir istemi 'iyileştirdiğini' düşünüyorsun ama gerçekten daha iyi mi belirsiz. En sağlam yaklaşım?",o:["Yeni istemi birkaç kez deneyip çıktı hoşuna gidiyorsa daha iyi olduğuna karar vermek.","İstemi olabildiğince uzatmak; daha çok talimat içeren istem istatistiksel olarak daha iyi sonuç verir.","Girdi + beklenen çıktı çiftlerinden bir test seti kurup eski ve yeni istemi aynı sette ölçmek (eval)."],k:2,e:"Doğru: eval, 'daha iyi' hissini ölçülebilir veriye çevirir. İlk şık özneldir; ikincisi yanlış bir genelleme — uzunluk kaliteyi garanti etmez, gürültü de ekleyebilir."},
+{t:"Prompt",q:"Örnekli (few-shot) prompting tek bir talimata göre ne zaman üstündür?",o:["Her durumda üstündür; istemə örnek eklemek sonucu istisnasız iyileştirir.","Beklenen biçim ya da üslup soyut bir talimatla anlatılması zor olduğunda; örnek onu somutlaştırır.","Hiçbir zaman; örnekler modeli şaşırtıp körü körüne kopyalamaya iter, özgün çıktıyı bozar."],k:1,e:"Doğru: örnekler, tarifi zor format/üslubu gösterir. 'Her durumda' aşırı genellemedir (basit görevde gereksiz token); 'hiçbir zaman' ise tam ters yanılgı — iyi örnekler şaşırtmaz, yön verir."},
+{t:"API",q:"Kendi kodunla kurduğun çok turlu bir API sohbetinde model önceki mesajları 'unutuyor'. En olası sebep?",o:["Model birkaç turdan sonra eski mesajları kendiliğinden siler; bunu önlemek için bir 'hafıza modu' açman gerekir.","API'de model durumsuzdur (stateless); her isteğe geçmiş mesajların tümünü sen eklemezsen bağlamı göremez.","Yüksek temperature modelin dikkatini dağıtır ve önceki mesajları görmezden gelmesine yol açar."],k:1,e:"Doğru: API'de model hafızasızdır; bağlamı sen taşırsın. 'Hafıza modu' diye bir ayar yoktur; temperature ise bağlamı silmez, yalnızca üretim rastgeleliğini ayarlar."},
+{t:"API",q:"system prompt ile user mesajı arasındaki temel fark nedir?",o:["system, modelin rolünü ve kalıcı davranış kurallarını belirler; user ise o anki somut isteği iletir.","İkisi işlevsel olarak aynıdır; yalnızca görünüm farkı vardır, model ikisini birebir aynı işler.","system her zaman İngilizce olmak zorundadır; user mesajı ise istediğin dilde yazılabilir."],k:0,e:"Doğru: system davranış çerçevesini (rol, ton, kısıt) kurar, user talebi taşır. İkisini aynı sanmak yanlış davranışa yol açar; 'system İngilizce olmalı' ise uydurma bir kuraldır."},
+{t:"API",q:"Bir görev için yaratıcı çeşitlilik, başka biri için kararlı/tekrarlanabilir çıktı istiyorsun. Temperature'ı nasıl seçersin?",o:["Her iki görevde de 0 kullan; sıfır sıcaklık hem yaratıcı hem kararlı sonucu aynı anda verir.","Yaratıcı görevde yüksek, kararlılık isteyen görevde düşük temperature kullan.","Her iki görevde de yüksek kullan; yüksek sıcaklık modeli her durumda daha yetenekli yapar."],k:1,e:"Doğru: yüksek sıcaklık çeşitlilik/yaratıcılık, düşük sıcaklık kararlılık verir. '0 hem yaratıcı hem kararlı' çelişkilidir; 'yüksek = daha yetenekli' ise yanılgı — sıcaklık zekâ değil rastgelelik ayarıdır."},
+{t:"API",q:"Streaming (yanıtı parça parça akıtma) yanıtın doğruluğunu artırır mı?",o:["Evet; akıtılan yanıt model tarafından adım adım kontrol edildiğinden daha doğru olur.","Hayır; streaming yalnızca yanıtı erken görmeni sağlayan bir deneyim özelliğidir, içerik birebir aynıdır.","Kısmen; streaming yalnızca kod ve matematik yanıtlarının doğruluğunu artırır."],k:1,e:"Doğru: streaming bir kalite değil, sunum/deneyim özelliğidir; aynı yanıtı daha erken görmeye başlarsın. Diğer şıklar akıtmaya olmayan bir 'doğrulama gücü' atfeder."},
+{t:"Tool use",q:"Modele bir 'hava durumu' aracı tanımladın. Çağrıldığında aracı fiilen kim çalıştırır?",o:["Model aracı kendi içinde çalıştırıp sonucu doğrudan üretir; senin tarafında bir şey gerekmez.","Anthropic'in sunucusu tanımlı araçları otomatik çalıştırıp sonucu modele iletir.","Model 'şu aracı şu parametrelerle çağır' niyetini bildirir; aracı senin kodun çalıştırıp sonucu modele geri verir."],k:2,e:"Doğru: tool use bir diyalogdur — model çağrı niyetini söyler, çalıştırma senin kodundadır, sonucu geri verince model yanıtını sürdürür. İlk iki şık çalıştırmayı yanlışlıkla modele/sunucuya yükler."},
+{t:"Tool use",q:"Bir aracın 'description' alanını baştansavma yazdın. En olası sonuç?",o:["Hiçbir şey değişmez; model parametrelerin adlarına bakarak aracı doğru kullanır.","Model aracı yanlış durumda çağırabilir veya hiç çağırmayabilir; çünkü 'ne zaman kullanılır'ı açıklamadan öğrenir.","Araç daha hızlı çalışır; kısa açıklama işlem yükünü azaltır."],k:1,e:"Doğru: açıklama modele aracın amacını ve ne zaman kullanılacağını anlatır; belirsizse seçim bozulur. Yalnız parametre adları yetmez; açıklama uzunluğunun hızla da ilgisi yoktur."},
+{t:"RAG",q:"Sürekli güncellenen 10.000 şirket dokümanına dayalı doğru yanıtlar istiyorsun. Fine-tuning yerine neden önce RAG?",o:["RAG ilgili parçayı anlık getirir; belge değişince yalnızca indeksi güncellersin, modeli yeniden eğitmen gerekmez.","Fine-tuning teknik olarak imkansız olduğundan geriye tek seçenek olarak RAG kalır.","RAG her koşulda fine-tuning'den daha doğru yanıt verdiği için tartışmasız tercih edilir."],k:0,e:"Doğru: RAG güncel/değişken bilgi için ucuz ve esnektir — indeks güncellemek yeter. Fine-tuning imkansız değildir, sadece pahalı/yavaş güncellenir; 'her koşulda üstün' ise abartıdır, doğruluk getirme kalitesine bağlıdır."},
+{t:"RAG",q:"RAG'de 'chunking' tam olarak ne yapar?",o:["Belgeleri doğru kronolojik sırayla okuyup cümlelerin sırasını koruyan bir okuma yöntemidir.","Uzun metni anlamlı küçük parçalara böler; böylece soruyla en alakalı parça bulunup modele verilebilir.","Belgeleri sıkıştırarak token sayısını azaltan, içeriği kaybetmeden küçülten bir tekniktir."],k:1,e:"Doğru: chunking, metni aranabilir küçük parçalara bölmektir. 'Sıralı okuma' bilinçli bir tuzaktır — chunking'in sırayla ilgisi yoktur. 'Sıkıştırma' da yanlış: bölme yapılır, içerik küçülmez, parçalanır."},
+{t:"RAG",q:"Chunk'ları çok büyük tutarsan ne olur?",o:["Arama isabeti artar; büyük parça daha çok bağlam taşıdığından her zaman daha iyidir.","Getirilen parça çok genel kalır, ilgili cümle alakasız metne gömülür ve benzerlik araması bulanıklaşır.","Embedding adımı gereksizleşir; büyük parçalar doğrudan kelime eşleşmesiyle bulunur."],k:1,e:"Doğru: aşırı büyük chunk ilgili bilgiyi gürültüye gömer, isabet düşer (çok küçük olması da bağlamı koparır — denge gerekir). 'Büyük her zaman iyi' bir yanılgı; embedding'in gereksizleştiği iddiası ise uydurmadır."},
+{t:"RAG",q:"Embedding tam olarak ne yapar?",o:["Metni, anlamını temsil eden bir sayı dizisine (vektöre) çevirir; benzer anlamlılar birbirine yakın konumlanır.","Metni alfabetik olarak sıralayıp aranabilir bir sözlük dizinine dönüştürür.","Metni şifreleyerek güvenli biçimde saklar ve arama anında çözer."],k:0,e:"Doğru: embedding, anlamı sayısal vektöre taşır; anlamsal yakınlık böyle ölçülür. Alfabetik dizin ve şifreleme, embedding'le karıştırılan ama tamamen farklı işlemlerdir."},
+{t:"RAG",q:"BM25 bir metni nasıl puanlar?",o:["Metnin anlamını bir sinir ağıyla çözüp eşanlamlıları da yakalayarak benzerlik puanı verir.","Aranan kelimenin sıklığına, ne kadar nadir/ayırt edici olduğuna ve belge uzunluğuna bakarak puanlar.","Belgenin yayın tarihine ve uzunluğuna göre bir güncellik puanı hesaplar."],k:1,e:"Doğru: BM25 kelime tabanlıdır — terim sıklığı + nadirlik (IDF) + uzunluk normalizasyonu. Anlamı çözüp eşanlamlı yakalamak aslında embedding'in işidir; tarih/güncellik ise BM25'le ilgisizdir."},
+{t:"RAG",q:"Embedding araması ile BM25'i birlikte kullanmanın mantığı nedir?",o:["İki yöntem aynı işi yaptığından, biri çökerse diğeri yedek olsun diye birlikte kullanılır.","Biri anlamsal benzerliği (eşanlamlılar), diğeri tam kelime/terim eşleşmesini yakalar; birlikte daha sağlam sonuç verir.","BM25, embedding hesabını hızlandırdığı için ikisi performans amacıyla birleştirilir."],k:1,e:"Doğru: ikisi farklı güçlere sahiptir (anlamsal vs tam eşleşme) ve birbirini tamamlar. Aynı işi yapmazlar, bu yüzden 'yedek' değildirler; BM25 de embedding'i hızlandırmaz."},
+{t:"RAG",q:"RAG kurdun ama model hâlâ uyduruyor. En olası kök neden?",o:["Model arızalıdır; RAG açıkken halüsinasyon imkansız olduğundan modeli değiştirmek gerekir.","Temperature 0 değildir; RAG yalnızca sıfır sıcaklıkta uydurmayı engeller.","Getirilen bağlam ilgisiz veya yetersizdir; model boşluğu yine kendi tahminiyle doldurur."],k:2,e:"Doğru: RAG'in kalitesi getirme (retrieval) kalitesine bağlıdır; yanlış parça gelirse model yine uydurur — önce retrieval'ı denetle. RAG halüsinasyonu imkansız kılmaz; temperature'ın da böyle bir 'uydurma engeli' yoktur."},
+{t:"Caching",q:"Her isteğe aynı uzun sistem talimatını gönderiyorsun. Prompt caching ne sağlar, ne sağlamaz?",o:["Tekrarlayan bağlamı yeniden işlemekten kaçınarak maliyeti ve gecikmeyi düşürür; yanıtın içeriğini/kalitesini değiştirmez.","Modelin yanıtlarını daha akıllı ve doğru hale getirir; önbellek modele ek bilgi kazandırır.","Modele kalıcı hafıza verir; önbellek sayesinde model sonraki günlerde de konuşmayı hatırlar."],k:0,e:"Doğru: caching bir maliyet/gecikme optimizasyonudur, içeriğe dokunmaz. Önbellek zekâ eklemez ve kalıcı hafıza vermez; yalnızca tekrar işlemeyi atlar, geçmiş sohbeti hatırlatmaz."},
+{t:"Özellikler",q:"'Extended thinking' (uzun düşünme) en çok ne zaman fayda sağlar?",o:["Kısa selamlaşma ve basit olgu sorularında; her yanıtı derinleştirip kaliteyi tek tip artırır.","Çok adımlı akıl yürütme gerektiren karmaşık problemlerde; basit işlerde gereksiz maliyet ve gecikme yaratır.","Token tasarrufu gerektiğinde; uzun düşünme çıktıyı kısalttığı için daha ucuza gelir."],k:1,e:"Doğru: derin düşünme karmaşık, çok adımlı problemler içindir; basit işte israftır. 'Her yerde iyi' bir yanılgı; uzun düşünme çıktıyı kısaltıp tasarruf sağlamaz, aksine daha çok token harcar."},
+{t:"Özellikler",q:"Yanıtın hangi belgeye dayandığını izlenebilir kılmak istiyorsun. Hangi özellik?",o:["Temperature'ı düşürmek; düşük sıcaklık yanıtın kaynağını otomatik etiketler.","Streaming açmak; akıtılan yanıt kaynak bağlantılarını parça parça ekler.","Citations; yanıtı kaynak belgelere dayandırıp atıf üretir, doğrulanabilirliği artırır."],k:2,e:"Doğru: bu iş için citations vardır. Temperature üretim rastgeleliğini ayarlar, kaynak etiketlemez; streaming yalnızca sunum biçimidir, atıf üretmez."},
+{t:"MCP",q:"MCP'nin temel vaadi nedir?",o:["Claude'u dış servislere bağlamak için standart, yeniden kullanılabilir bir protokol sunar; her entegrasyonu sıfırdan yazmaktan kurtarır.","Modeli sağladığın verilerle yeniden eğiterek ona kalıcı yeni yetenekler kazandırır.","Claude arayüzünün görünümünü ve temasını özelleştirmeni sağlayan bir tasarım katmanıdır."],k:0,e:"Doğru: MCP ortak bir 'priz' standardıdır; iş yükünü uzman sunuculara kaydırır. İkinci şık aslında fine-tuning'i tarif eder (MCP eğitim yapmaz); üçüncüsü ise alakasız bir tema/arayüz uydurmasıdır."},
+{t:"MCP",q:"Bir hava durumu API'sini çağırıp sonuç döndürmek MCP'de neyle modellenir?",o:["Resource olarak; hava verisi modele sunulan, okunabilir bir içerik olduğundan kaynak sayılır.","Prompt olarak; kullanıcıya hava sorgusu için hazır bir şablon sağladığından prompt'tur.","Tool olarak; dışarıda bir çağrı/eylem yürütüp sonuç döndüren işlev tool primitifidir."],k:2,e:"Doğru: eylem/çağrı yürüten işlevler 'tool'dur. İlk şık onu 'okunabilir veri' (resource) sanır — ama burada veri sunmak değil, çağrı yapmak söz konusudur. İkinci şık ise çağrıyı bir şablonla (prompt) karıştırır."},
+{t:"MCP",q:"Salt-okunur bir ürün kataloğunu modele sunmak için MCP'de en doğru primitif?",o:["Resource; salt-okunur veriyi (uygulama-kontrollü) modele sunmak tam olarak resource'un işidir.","Tool; veriye erişim gerektiğinden her veri okuması bir tool çağrısıyla yapılır.","Prompt; katalog metni hazır bir talimat şablonu gibi davrandığından prompt olarak sunulur."],k:0,e:"Doğru: salt-okunur, sunulan veri = resource. Her veri erişimi 'tool' değildir; okunabilir içerik resource'tur. Veriyi bir talimat şablonuyla (prompt) karıştırmak da yanlıştır."},
+{t:"MCP",q:"Ekibe 'şu formatta haftalık rapor yaz' diye hazır, kaliteli bir talimat şablonu dağıtmak istiyorsun. Hangi primitif?",o:["Tool; şablonu kullanmak bir eylem olduğundan tool olarak tanımlanır.","Prompt; önceden hazırlanmış, kullanıcı-kontrollü talimat şablonları prompt primitifidir.","Resource; şablon metni okunabilir bir içerik olduğundan resource olarak sunulur."],k:1,e:"Doğru: hazır talimat şablonları 'prompt'tur (kullanıcı-kontrollü). Şablon bir eylem (tool) değildir; 'okunabilir metin' diye onu resource sanmak da hataya götürür — amaç veri sunmak değil, kullanıma hazır talimat vermektir."},
+{t:"MCP",q:"Python SDK ile MCP aracı tanımlarken decorator ve tip ipuçları (type hints) kullanmanın faydası nedir?",o:["Aracın çalışma hızını artırır; tip ipuçları sayesinde kod derlenip belirgin biçimde daha hızlı koşar.","Şemayı tümden gereksiz kılar; tip ipuçlarıyla araç hiçbir tanım olmadan çalışır.","JSON şemayı elle yazmaktan kurtarır; SDK, tip ipuçlarından aracın şemasını otomatik üretir."],k:2,e:"Doğru: decorator + type hints sayesinde SDK şemayı senin yerine üretir, hata azalır. Python'da tip ipuçları çalışma hızını artırmaz; şema da gereksizleşmez, yalnızca elle yazmazsın."},
+{t:"MCP",q:"MCP'nin 'transport-agnostik' olması pratikte ne anlama gelir?",o:["Aynı sunucu mantığı taşıma katmanından bağımsızdır; yerelde stdio, uzakta HTTP/SSE gibi farklı taşımalarla çalışabilir.","Sunucu yalnızca tek bir programlama dilinde yazılabilir; taşıma o dile sabitlenmiştir.","Sunucu hiçbir araç tanımlayamaz; transport-agnostik olmak araç desteğini kaldırır."],k:0,e:"Doğru: iletişim mantığı taşımadan ayrıdır; sunucuyu yeniden yazmadan farklı transport'larla konuşturabilirsin. 'Tek dil zorunluluğu' ve 'araç desteğini kaldırma' terimle ilgisiz uydurmalardır."},
+{t:"MCP İleri",q:"Production bir MCP sunucusunda 'sampling' ne işe yarar?",o:["Gelen veriden rastgele küçük bir örnek alıp yalnızca onu işleyerek yükü azaltır.","Sunucunun, istemci üzerinden modelden bir çıktı/akıl yürütme istemesine olanak tanır.","Logları belirli aralıklarla örnekleyerek depolama maliyetini düşürür."],k:1,e:"Doğru: sampling, sunucu tarafının istemci aracılığıyla modele 'düşündürtmesini' sağlar. Diğer şıklar kelimenin günlük 'örnekleme' anlamına kapılıp MCP'deki teknik anlamını ıskalar."},
+{t:"MCP İleri",q:"Uzun süren bir MCP işinde istemciye ilerleme bilgisini iletmek için hangi mekanizma uygundur?",o:["Chunking; ilerlemeyi küçük parçalara bölerek tek tek gönderir.","Temperature; işin ilerleme oranını sıcaklık değeriyle bildirir.","Notifications; asenkron durum/ilerleme bildirimleri için kullanılır."],k:2,e:"Doğru: ilerleme/durum bildirimi notifications ile yapılır. Chunking metin bölmeyle ilgilidir, ilerleme bildirmez; temperature ise üretim rastgeleliği ayarıdır, ilerlemeyle ilgisizdir."},
+{t:"Claude Code",q:"Büyük bir refactor'a doğrudan 'başla' demek yerine neden önce Explore ve Plan adımları?",o:["İşi bilerek yavaşlatmak için; yavaş çalışmak commit sayısını düşürüp riski azaltır.","Git bunu zorunlu kıldığı için; planlama adımı tamamlanmadan commit alınamaz.","Körlemesine değişiklikle kod bozma riskini azaltmak; önce bağlamı anlayıp planı onaylamak daha güvenli ve isabetli sonuç verir."],k:2,e:"Doğru: keşif + plan, yanlış varsayımla kod bozmayı engeller. Amaç yavaşlık değildir; Git de böyle bir zorunluluk koymaz — bu, aracın önerdiği bir çalışma disiplinidir."},
+{t:"Claude Code",q:"Her commit'ten önce testlerin otomatik koşmasını istiyorsun. Bunu hangi mekanizma sağlar?",o:["Hook; belirli bir olayda (ör. commit öncesi) otomatik komut çalıştırır.","Subagent; testleri ayrı bir ajana devrederek commit'i kendisi tetikler.","Resource; test sonuçlarını salt-okunur veri olarak sunup commit'i durdurur."],k:0,e:"Doğru: olaya bağlı otomatik komut = hook. Subagent görev delege eder, olay-tetikli otomasyon kurmaz; resource ise salt-okunur veridir, test çalıştırmaz."},
+{t:"Skills",q:"Yazdığın bir Skill bir türlü tetiklenmiyor. İlk düzelteceğin yer?",o:["Dosyanın uzantısını değiştirmek; bir Skill ancak .txt biçiminde olduğunda tetiklenir.","SKILL.md'deki 'description' alanını, ne zaman kullanılacağını netçe anlatacak biçimde iyileştirmek.","Modeli daha büyük bir sürümle değiştirmek; tetikleme tamamen model gücüne bağlıdır."],k:1,e:"Doğru: tetikleme, description'ın netliğine bağlıdır — model 'ne zaman kullanmalıyım'ı oradan anlar. Skill zaten .md'dir (uzantı kuralı uydurma); sorunu modele atmak da yanıltıcıdır."},
+{t:"Subagents",q:"Tek satırlık bir değişken adı düzeltmesi için subagent açmak neden kötü fikir?",o:["Subagent yalnızca araştırma yapabilir; kod düzenleyemediğinden bu işte kullanılamaz.","Basit, tek adımlık bir işe gereksiz kurulum ve ek yük getirir; subagent'ın değeri ağır/dağıtıcı işleri izole etmektir.","Subagent ana sohbetten daha yavaş olduğundan küçük işlerde sonucu geciktirir ve hata üretir."],k:1,e:"Doğru: subagent her zaman 'daha iyi' değildir; küçük işte gereksiz karmaşıklıktır. Subagent kod da yazabilir; 'her zaman yavaş/hatalı' iddiası ise uydurmadır — sorun hız değil, yersiz kullanımdır."},
+{t:"Subagents",q:"Subagent'ın 'ana sohbeti temiz tutması' tam olarak nasıl gerçekleşir?",o:["Ana sohbetteki eski mesajları silerek yer açar.","Daha az token harcadığı için ana sohbeti otomatik olarak kısaltır.","Kendi ayrı bağlam penceresinde çalışıp ara adımların gürültüsünü ana konuşmaya taşımaz; yalnızca sonucu döner."],k:2,e:"Doğru: subagent izole bağlamında çalışır, ana sohbete sadece özet/sonuç döner. Mesaj silmez; 'token azaltarak kısaltma' diye bir mekanizma da yoktur — asıl fayda izolasyondur."},
+{t:"Cowork",q:"Claude Cowork'ü Claude Code'dan ayıran temel nokta nedir?",o:["Cowork yalnızca kod yazar; Claude Code ise yalnızca düz metin düzenler.","Cowork, geliştirici olmayan bilgi işçileri için gerçek dosyalarla agentik masaüstü çalışmasıdır; Claude Code geliştirici/terminal odaklıdır.","İkisi aynı üründür; Cowork yalnızca Claude Code'un yeni adıdır."],k:1,e:"Doğru: Cowork bilgi işine, Claude Code geliştirmeye odaklıdır. İlk şık ayrımı ters/yanlış kurar; üçüncüsü ikisini aynı sanır — oysa farklı kitleler için ayrı ürünlerdir."},
+{t:"Bulut",q:"Kurumsal veriyi kendi AWS sınırların içinde tutarak Claude kullanmak istiyorsun. En uygun yol?",o:["Doğrudan claude.ai üzerinden kullanmak; veri zaten senin AWS hesabında işlenir.","Bir tarayıcı eklentisi kurmak; eklenti veriyi yerelde tutup dışarı çıkarmaz.","Amazon Bedrock üzerinden kullanmak; Claude'u AWS kimlik/ağ/güvenlik altyapısıyla bütünleştirir."],k:2,e:"Doğru: Bedrock, Claude'u AWS altyapısına gömer; veri kendi hesabının sınırında işlenir. claude.ai senin AWS hesabında çalışmaz; 'eklenti veriyi yerelde tutar' ise alakasız bir uydurmadır."},
+{t:"Bulut",q:"Vertex AI'da Claude çağrısı 'yetki reddedildi' hatası veriyor. İlk kontrol edeceğin şey?",o:["Prompt'un uzunluğu; çok uzun istemler bir yetkilendirme hatası döndürür.","GCP proje/bölge yapılandırması ve model erişimi — yani kimlik ve izinler.","Temperature ayarı; yanlış sıcaklık değeri modele erişimi kilitler."],k:1,e:"Doğru: 'yetki reddedildi' bir izin/kimlik sorunudur — proje, bölge, model erişimi ve kimlik doğrulamayı kontrol et. Prompt uzunluğu ve temperature yetkilendirmeyle ilgisiz ayarlardır."},
+{t:"Agent/Workflow",q:"Adımları sabit ve önceden bilinen bir süreçte (A→B→C) agent yerine workflow seçmek neden mantıklı?",o:["Workflow her zaman agent'tan daha akıllı olduğundan, karmaşıklık ne olursa olsun tercih edilir.","Agent kod çalıştıramadığından, herhangi bir otomasyonda workflow zorunludur.","Adımlar belliyse öngörülebilirlik, kontrol ve düşük maliyet sağlar; agent'ın esnekliği burada gereksiz risk olur."],k:2,e:"Doğru: belirli akışta sabit workflow daha öngörülebilir ve ucuzdur. 'Workflow daha akıllı' bir yanılgı (mesele uygunluk); agent da kod çalıştırabilir. 'Agent her yerde üstün' inancı tuzaktır."},
+{t:"Agent/Workflow",q:"Gelen e-postaları 'şikayet / talep / spam' diye sınıflandırıp uygun akışa dağıtıyorsun. Bu hangi desen?",o:["Parallelization; e-postalar aynı anda işlendiği için paralel bir desendir.","Routing; girdiyi türüne göre sınıflandırıp doğru alt akışa dağıtmak yönlendirmedir.","Chaining; her e-posta bir öncekinin çıktısını beslediği için bir zincirdir."],k:1,e:"Doğru: türüne göre dağıtmak = routing. Burada eşzamanlılık (parallelization) değil sınıflandırıp yönlendirme var; e-postalar birbirini beslemediği için bir zincir (chaining) de değildir."},
+{t:"Agent/Workflow",q:"Birbirinden bağımsız dört belgeyi aynı anda özetletmek için ideal desen?",o:["Chaining; belgeleri sırayla işleyip her özeti bir sonrakine ekler.","Routing; her belgeyi türüne göre farklı bir özet akışına yönlendirir.","Parallelization; bağımsız işler eşzamanlı yürütülerek toplam süre kısaltılır."],k:2,e:"Doğru: bağımsız işler aynı anda yürütülebiliyorsa parallelization süreyi kısaltır. Bağımsız işleri zincire (chaining) dizmek gereksiz yavaşlatır; ortada sınıflandırma olmadığından routing de uygun değildir."},
+{t:"4D",q:"'Bu raporu kendim mi yazsam, AI'ya mı yazdırsam?' kararı 4D'nin hangi boyutudur?",o:["Description; çünkü ne istediğini tarif etme aşamasıdır.","Delegation; hangi işin AI'ya, hangisinin insana verileceğine karar vermektir.","Discernment; çünkü iki seçeneği karşılaştırıp değerlendirmektir."],k:1,e:"Doğru: işi kime vereceğine karar vermek = Delegation. Tarif (Description) görev verildikten sonraki adımdır; Discernment ise seçeneği değil, üretilen çıktının kalitesini ayırt etmektir."},
+{t:"4D",q:"AI'nın ürettiği metni okuyup 'şurada bir önyargı, şurada uydurma bir istatistik var' diyebilmek hangi boyuttur?",o:["Discernment; çıktıyı eleştirel değerlendirip doğru/eksik/önyargılı olduğunu ayırt etmektir.","Delegation; çünkü metni AI'ya yazdırma kararının doğal sonucudur.","Description; çünkü metnin nasıl olması gerektiğini tarif etmektir."],k:0,e:"Doğru: üretilen çıktıyı eleştirel süzmek = Discernment. Delegasyon kararı ve tarif (Description) ondan önceki adımlardır; burada söz konusu olan, çıkan sonucu yargılamaktır."},
+{t:"4D",q:"Bir hukuk dilekçesini AI ile hazırlayıp her atfı tek tek doğrulamak ve müvekkil gizliliğini korumak hangi boyuttur?",o:["Description; çünkü dilekçenin içeriğini ayrıntılı tarif etmektir.","Delegation; çünkü dilekçe yazımını AI'ya devretmektir.","Diligence; etik, doğruluk, sorumluluk ve gizliliği gözetmek bu boyuttur."],k:2,e:"Doğru: atıf doğrulama + gizlilik = Diligence (özen/sorumluluk). Tarif (Description) ve devretme (Delegation) süreçte daha önce gelir; buradaki vurgu çıktının sorumlu ve güvenilir kullanımındadır."},
+{t:"4D",q:"Bir öğrenci ödevini tümüyle AI'ya yazdırıp kendi adıyla teslim etti. 4D açısından en çok hangi boyutta başarısız?",o:["Description; çünkü AI'ya ne istediğini yeterince iyi tarif edememiştir.","Diligence; sorun teknik değil etik/sorumluluk ihlalidir, sorumlu ve şeffaf kullanım eksiktir.","Discernment; çünkü çıktının kalitesini ayırt edememiştir."],k:1,e:"Doğru: burada beceri değil etik/sorumluluk eksiktir; bu Diligence'ın alanıdır. Tarif (Description) ya da çıktı değerlendirme (Discernment) sorunu değil, dürüstlük sorunu vardır."},
+{t:"Bütünleştirici",q:"Sürekli değişen mevzuatı bilmesi gereken, kritik adımlarda işlem de yapan güvenilir bir asistan kuruyorsun. En sağlam mimari?",o:["Tüm mevzuatı tek bir uzun system prompt'a yapıştırıp sabit bırakmak; böylece model her şeyi hep önünde görür.","Güncel mevzuatı RAG ile getirmek + kritik adımlarda tool use kullanmak + çıktıyı insan denetiminden geçirmek.","Yalnızca en büyük modeli seçmek; yeterince güçlü bir model güncel bilgiyi ve işlemleri kendi başına halleder."],k:1,e:"Doğru: güncellik için RAG, eylem için tool use, sorumluluk için insan denetimi birlikte çalışır. Her şeyi system prompt'a koymak hem bağlam sınırını zorlar hem güncel kalmaz; 'büyük model tek başına çözer' ise bir yanılgıdır."},
+];
+
+let examState=null; // {answers:{qi:oi}, order:[...], opt:{qi:[...]}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function renderExam(){
+  if(!examState){
+    main.innerHTML=`<div class="exam-intro">
+      <h2>Final Sınavı</h2>
+      <p class="lede">50 zor soru. Senaryolar, teknik detaylar, mantık yürütme ve bilinçli şaşırtmacalar. Her şık eşit derecede inandırıcı; doğru cevabı uzunluk, konum ya da sıra ele vermez. Yalnızca bildiğinle ayırt edebilirsin.</p>
+      <ul class="exam-rules">
+        <li><b>50</b> üç şıklı soru, tüm konulardan</li>
+        <li><b>↻</b> İşaretler işaretlemez doğru/yanlış ve öğretici açıklama çıkar</li>
+        <li><b>?</b> Çeldiriciler 'tutarlı ama yanlış' tanımlardır; her yanlış altta çürütülür</li>
+        <li><b>⤮</b> Soru ve şık sırası her denemede karışır; konu etiketi gizlidir</li>
+        <li><b>★</b> Geçme eşiği: 40/50 (%80)</li>
+      </ul>
+      <button class="btn btn-primary" onclick="startExam()">Sınavı Başlat →</button>
+    </div>`;
+    return;
+  }
+  const answered=Object.keys(examState.answers).length;
+  const correct=Object.entries(examState.answers).filter(([qi,oi])=>+oi===EXAM[+qi].k).length;
+  let html=`<div class="exam-bar">
+      <span class="lbl">DOĞRU</span><span class="score" id="exScore">${correct}</span>
+      <span class="lbl">/ ${answered} cevaplı</span>
+      <div class="mini"><i style="width:${answered/EXAM.length*100}%"></i></div>
+      <span class="lbl">${answered}/${EXAM.length}</span>
+    </div>`;
+
+  if(answered===EXAM.length){
+    const pct=Math.round(correct/EXAM.length*100);
+    const pass=correct>=40;
+    const verdict = correct>=46?"Ustalaştın. Konuya gerçekten hâkimsin.":pass?"Geçtin. Sağlam bir temelin var.":correct>=30?"Eşiğe yakınsın — birkaç konuyu tekrar et.":"Tekrar zamanı. Notlara dönüp yeniden dene.";
+    const wrongTopics={};
+    Object.entries(examState.answers).forEach(([qi,oi])=>{if(+oi!==EXAM[+qi].k){const t=EXAM[+qi].t;wrongTopics[t]=(wrongTopics[t]||0)+1;}});
+    const topicsArr=Object.entries(wrongTopics).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`${t} (${n})`);
+    html+=`<div class="exam-result">
+      <div class="big">${correct}/50</div>
+      <div class="verdict">${verdict}</div>
+      <p>%${pct} başarı. ${topicsArr.length?("Tekrar önerilen konular: "+topicsArr.join(", ")+"."):"Tüm konularda temizsin — hiç yanlışın yok!"}</p>
+      <button class="btn" onclick="resetExam()">↻ Yeniden Karıştır ve Başla</button>
+    </div>`;
+  }
+
+  examState.order.forEach((qi,pos)=>{
+    const qd=EXAM[qi];
+    const ans=examState.answers[qi];
+    const done=ans!==undefined;
+    const wrong=done&&ans!==qd.k;
+    html+=`<div class="q ${wrong?'answered-wrong':''}" id="q${qi}">
+      <span class="qnum">SORU ${String(pos+1).padStart(2,'0')}</span>
+      <h4>${qd.q}</h4>`;
+    examState.opt[qi].forEach(oi=>{
+      let cls='opt';
+      if(done){ if(oi===qd.k)cls+=' correct'; else if(oi===ans)cls+=' wrong'; }
+      html+=`<button class="${cls}" ${done?'disabled':''} onclick="answerExam(${qi},${oi})">${qd.o[oi]}</button>`;
+    });
+    html+=`<div class="explain ${done?'show':''}">${qd.e}</div></div>`;
+  });
+  main.innerHTML=html;
+}
+
+function startExam(){
+  const order=shuffle(EXAM.map((_,i)=>i));
+  const opt={};
+  EXAM.forEach((_,i)=>{opt[i]=shuffle([0,1,2]);});
+  examState={answers:{},order,opt};
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetExam(){startExam();}
+function answerExam(qi,oi){
+  if(examState.answers[qi]!==undefined)return;
+  examState.answers[qi]=oi;
+  toast(oi===EXAM[qi].k?'Doğru ✓':'Yanlış — açıklamayı oku');
+  renderExam();
+  const el=document.getElementById('q'+qi);
+  if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+}
+
+
+let toastT2;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT2);toastT2=setTimeout(()=>t.classList.remove('show'),2000);}
+
+render();
+</script>
+</body>
+</html>
